@@ -53,6 +53,58 @@ RSpec.describe UpdateSignatureCountsJob, type: :job do
       }.to have_enqueued_job(described_class).on_queue("counter").at(scheduled_time)
     end
 
+    context "when the job runs shortly after its scheduled time" do
+      let(:late_time) { current_time - 1.minute }
+
+      around do |example|
+        freeze_time { example.run }
+      end
+
+      before do
+        Site.signature_count_updated_at!(late_time - (2 * interval).seconds)
+      end
+
+      it "updates Site#signature_count_updated_at from the scheduled time" do
+        expect {
+          described_class.perform_now(late_time.iso8601)
+        }.to change {
+          Site.signature_count_updated_at
+        }.to(late_time - interval.seconds)
+      end
+
+      it "reschedules another job from the scheduled time" do
+        expect {
+          described_class.perform_now(late_time.iso8601)
+        }.to have_enqueued_job(described_class).on_queue("counter").at(late_time + interval.seconds)
+      end
+    end
+
+    context "when the job runs long after its scheduled time" do
+      let(:stale_time) { current_time - 2.weeks }
+
+      around do |example|
+        freeze_time { example.run }
+      end
+
+      before do
+        Site.signature_count_updated_at!(stale_time - interval.seconds)
+      end
+
+      it "catches up Site#signature_count_updated_at to the current time" do
+        expect {
+          described_class.perform_now(stale_time.iso8601)
+        }.to change {
+          Site.signature_count_updated_at
+        }.to(current_count_updated_at)
+      end
+
+      it "reschedules another job from the current time" do
+        expect {
+          described_class.perform_now(stale_time.iso8601)
+        }.to have_enqueued_job(described_class).on_queue("counter").at(scheduled_time)
+      end
+    end
+
     describe "updating" do
       let(:location) { FactoryBot.create(:location, code: "AA", name: "Country 1") }
       let(:country_journal) { CountryPetitionJournal.for(petition, location.code) }

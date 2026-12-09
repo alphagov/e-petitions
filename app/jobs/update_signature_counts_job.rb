@@ -3,6 +3,11 @@ class UpdateSignatureCountsJob < ApplicationJob
 
   queue_as :counter
 
+  # If a job runs this long after its scheduled time (e.g. the worker has been
+  # stopped for a while) then catch up in a single step from the current time
+  # rather than working through every missed interval one job at a time.
+  CATCH_UP_THRESHOLD = 5.minutes
+
   delegate :update_signature_counts, to: :Site
   delegate :signature_count_updated_at, to: :Site
   delegate :signature_count_interval, to: :Site
@@ -21,7 +26,7 @@ class UpdateSignatureCountsJob < ApplicationJob
     # Exit if updating signature counts is disabled
     return unless update_signature_counts
 
-    time = now.in_time_zone
+    time = catch_up(now.in_time_zone)
     signature_count_at = signature_count_interval.seconds.ago(time)
 
     # Exit if no signatures have been validated yet
@@ -77,7 +82,15 @@ class UpdateSignatureCountsJob < ApplicationJob
   end
 
   def current_time
-    Time.current.change(usec: 0).iso8601
+    Time.current.floor.iso8601
+  end
+
+  def catch_up(time)
+    if time < CATCH_UP_THRESHOLD.ago
+      Time.current.floor
+    else
+      time
+    end
   end
 
   def petition_ids
