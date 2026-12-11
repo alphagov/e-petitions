@@ -165,9 +165,9 @@ GEM
     cucumber-html-formatter (23.1.0)
       cucumber-messages (> 23, < 33)
     cucumber-messages (32.3.1)
-    cucumber-rails (4.1.0)
+    cucumber-rails (4.2.0)
       capybara (>= 3.25, < 4)
-      cucumber (>= 7, < 12)
+      cucumber (>= 7, < 13)
       railties (>= 6.1, < 9)
     cucumber-tag-expressions (8.1.0)
     daemons (1.4.1)
@@ -661,7 +661,7 @@ CHECKSUMS
   cucumber-gherkin (39.1.0) sha256=aed12a0c955d8563d80a012633c1a72075525f4d64d4cc983001df2181b379ed
   cucumber-html-formatter (23.1.0) sha256=7789b4a792c876394b9604aeb66aa5cf4c61514473b7e712c76d5eaedcdd8cdf
   cucumber-messages (32.3.1) sha256=ddc88e4c1cf7afb96c06005b92a4a6f221a2fa435a8b4ca04677d215fd82771c
-  cucumber-rails (4.1.0) sha256=43538dddc133e79c3763ef11287f2163ea9bfd72fb2fbe782b4b7db91d8ad621
+  cucumber-rails (4.2.0) sha256=4d99e38463c49f13404445a0a371e8fbcb9f3cb6fb9bd7e3f9748f7efcc04254
   cucumber-tag-expressions (8.1.0) sha256=9bd8c4b6654f8e5bf2a9c99329b6f32136a75e50cd39d4cfb3927d0fa9f52e21
   daemons (1.4.1) sha256=8fc76d76faec669feb5e455d72f35bd4c46dc6735e28c420afb822fac1fa9a1d
   database_cleaner (2.1.0) sha256=1dcba26e3b1576da692fc6bac10136a4744da5bcc293d248aae19640c65d89cd
