@@ -1,6 +1,6 @@
-FROM ruby:3.2-bookworm
+FROM ruby:3.4-bookworm
 
-ARG VERSION=0.10.0
+ARG VERSION=0.11.0
 
 RUN gem install mailcatcher -v $VERSION
 
