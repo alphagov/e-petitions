@@ -81,7 +81,7 @@ GEM
       logger
       rack (>= 2.0.0)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1317.0)
+    aws-partitions (1.1320.0)
     aws-sdk-bedrockruntime (1.99.0)
       aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
@@ -629,7 +629,7 @@ CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   appsignal (5.0.7) sha256=7316aa63071f2cba80be44e3571f7a8fe1e3e18781d4a6029016456df8b1a8e0
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
-  aws-partitions (1.1317.0) sha256=e9194be4ab9bf4fbd38df0c784acba5c928d6cef89265db387ce110f773cd60b
+  aws-partitions (1.1320.0) sha256=dcb9ab51367b2a6147d0389f591bd274843a355264666c27328b62a1f2eaf0a5
   aws-sdk-bedrockruntime (1.99.0) sha256=bfb48ddabdc4fde2b0e5ec32b23b228375ce0b1c70eb2e59c9102138525b7e85
   aws-sdk-cloudwatchlogs (1.180.0) sha256=ebc677b178bad6384256b87927f8c63ceb0c9a4d484b8c256bf85325f82a4117
   aws-sdk-codedeploy (1.119.0) sha256=46a9a031deaf5003c7da65e1857127146fd5c9c8b561d0fe726a106b028565bb
