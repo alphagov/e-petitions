@@ -141,8 +141,9 @@ RSpec.shared_examples_for "a job to send an signatory email" do
         end
 
         it "logs the email sending error as information" do
-          expect(logger).to receive(:info).with(/#{Regexp.escape(exception_class.name)}/)
+          allow(logger).to receive(:info)
           job.perform_now
+          expect(logger).to have_received(:info).with(/#{Regexp.escape(exception_class.name)}/)
         end
 
         it "does not mark the signature" do
@@ -294,13 +295,13 @@ RSpec.shared_examples_for "a job to send an signatory email" do
         expect(ActionMailer::Base.deliveries.last.to).to eq([other_signature.email])
       end
 
-      context "when sending to one of the signatures fails permanently" do
+      context "when sending fails permanently part way through the batch" do
         before do
           calls = 0
 
           allow(job).to receive(:create_email).and_wrap_original do |original|
             calls += 1
-            calls == 1 ? raise(Net::SMTPFatalError, "550 Rejected") : original.call
+            calls == 2 ? raise(Net::SMTPFatalError, "554 Message rejected") : original.call
           end
         end
 
@@ -309,15 +310,23 @@ RSpec.shared_examples_for "a job to send an signatory email" do
           job.perform_now
         end
 
-        it "carries on sending to the rest of the batch" do
+        it "stops sending the rest of the batch" do
           expect { job.perform_now }.to change(ActionMailer::Base.deliveries, :size).by(1)
         end
 
         it "only records the emails that were sent" do
           job.perform_now
 
-          expect(email_sent_at(signature)).to be_nil
-          expect(email_sent_at(other_signature)).to eq(requested_at)
+          expect(email_sent_at(signature)).to eq(requested_at)
+          expect(email_sent_at(other_signature)).to be_nil
+        end
+
+        it "logs the error and how many emails were not sent" do
+          allow(job.logger).to receive(:info)
+          job.perform_now
+
+          expect(job.logger).to have_received(:info).with(/Net::SMTPFatalError while sending email for #{described_class.name} to: #{Regexp.escape(other_signature.email)}/)
+          expect(job.logger).to have_received(:info).with(/Stopped #{described_class.name} .* 1 of 2 emails were not sent/)
         end
       end
 
@@ -368,23 +377,22 @@ RSpec.shared_examples_for "a job to send an signatory email" do
           expect(email_sent_at(other_signature)).to eq(requested_at)
         end
 
-        context "and a recipient is rejected" do
+        context "and the server rejects a message" do
           before do
-            calls = 0
-
-            allow(smtp).to receive(:sendmail) do
-              calls += 1
-              raise Net::SMTPFatalError, "550 Rejected" if calls == 1
-            end
+            allow(smtp).to receive(:sendmail).and_raise(Net::SMTPFatalError, "554 Message rejected")
           end
 
-          it "resets the SMTP session and carries on with the rest of the batch" do
+          it "stops sending the rest of the batch over the connection" do
             job.perform_now
 
-            expect(smtp).to have_received(:rset).once
-            expect(smtp).to have_received(:sendmail).twice
+            expect(smtp).to have_received(:sendmail).once
             expect(email_sent_at(signature)).to be_nil
-            expect(email_sent_at(other_signature)).to eq(requested_at)
+            expect(email_sent_at(other_signature)).to be_nil
+          end
+
+          it "doesn't retry the job" do
+            expect(job).not_to receive(:retry_job)
+            job.perform_now
           end
         end
       end
