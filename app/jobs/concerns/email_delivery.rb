@@ -33,6 +33,7 @@ module EmailDelivery
 
     rescue_from *PERMANENT_FAILURES do |exception|
       log_exception(exception)
+      report_permanent_failure(exception)
     end
 
     rescue_from *TEMPORARY_FAILURES do |exception|
@@ -74,11 +75,27 @@ module EmailDelivery
     log_exception(exception)
 
     if signatures
-      logger.info("Stopped #{self.class.name} for #{petition.action} after a permanent failure - #{signatures.size - sent} of #{signatures.size} emails were not sent")
+      unsent = signatures.size - sent
+
+      logger.info("Stopped #{self.class.name} for #{petition.action} after a permanent failure - #{unsent} of #{signatures.size} emails were not sent")
+      report_permanent_failure(exception, unsent: unsent, batch_size: signatures.size)
+    else
+      report_permanent_failure(exception)
     end
   end
 
   private
+
+  # The delivery jobs are in `ignore_actions` in config/appsignal.yml, so
+  # errors attached to the job's own transaction are dropped. `send_error`
+  # creates a separate transaction under a different action so it's reported.
+  def report_permanent_failure(exception, **tags)
+    Appsignal.send_error(exception) do |transaction|
+      transaction.set_namespace("email")
+      transaction.set_action("#{self.class.name}#deliver_batch")
+      transaction.add_tags(petition_id: petition&.id, timestamp_name: timestamp_name, **tags)
+    end
+  end
 
   def log_exception(exception)
     logger.info(log_message(exception))
