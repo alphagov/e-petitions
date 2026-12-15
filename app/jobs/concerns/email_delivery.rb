@@ -55,17 +55,26 @@ module EmailDelivery
     signatures = signatures_to_email(signature_ids)
     return if signatures.empty?
 
+    sent = 0
+
     with_mail_connection do |deliver|
       signatures.each do |signature|
         @signature = signature
 
-        begin
-          deliver.call(create_email)
-          record_email_sent
-        rescue *PERMANENT_FAILURES => exception
-          log_exception(exception)
-        end
+        deliver.call(create_email)
+        record_email_sent
+        sent += 1
       end
+    end
+  rescue *PERMANENT_FAILURES => exception
+    # SES accepts mail for any well-formed recipient and reports bounces
+    # asynchronously, so a permanent failure during the SMTP session is
+    # almost always account or message wide (e.g. an unverified sender
+    # identity) and would fail for every remaining email in the batch.
+    log_exception(exception)
+
+    if signatures
+      logger.info("Stopped #{self.class.name} for #{petition.action} after a permanent failure - #{signatures.size - sent} of #{signatures.size} emails were not sent")
     end
   end
 
@@ -109,11 +118,6 @@ module EmailDelivery
     # ActionMailer so that interceptors, observers and instrumentation run.
     email.message.delivery_method(Mail::SMTPConnection, connection: connection)
     email.deliver_now
-  rescue *PERMANENT_FAILURES
-    # A rejected recipient leaves the SMTP transaction open so reset
-    # it before the next email is sent over the same connection.
-    connection.rset rescue nil
-    raise
   end
 
   def mailer
