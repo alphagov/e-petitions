@@ -155,6 +155,27 @@ RSpec.shared_examples_for "a job to send an signatory email" do
         end
       end
 
+      shared_examples_for "reporting the error to AppSignal" do
+        it "sends the error to AppSignal under an action that isn't ignored" do
+          transaction = instance_spy(Appsignal::Transaction)
+          allow(Appsignal).to receive(:send_error).and_yield(transaction)
+
+          job.perform_now
+
+          expect(Appsignal).to have_received(:send_error).with(an_instance_of(exception_class)).once
+          expect(transaction).to have_received(:set_namespace).with("email")
+          expect(transaction).to have_received(:set_action).with("#{described_class.name}#deliver_batch")
+          expect(transaction).to have_received(:add_tags).with(hash_including(petition_id: petition.id, timestamp_name: timestamp_name))
+        end
+      end
+
+      shared_examples_for "not reporting the error to AppSignal" do
+        it "doesn't send the error to AppSignal" do
+          expect(Appsignal).not_to receive(:send_error)
+          job.perform_now
+        end
+      end
+
       shared_examples_for "retrying the email delivery" do
         it "retries the job" do
           expect(job).to receive(:retry_job)
@@ -178,6 +199,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "not retrying the email delivery"
+        it_behaves_like "reporting the error to AppSignal"
       end
 
       context "with a SMTP syntax error" do
@@ -185,6 +207,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "not retrying the email delivery"
+        it_behaves_like "reporting the error to AppSignal"
       end
 
       context "with SMTP authentication error" do
@@ -192,6 +215,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with SMTP connection timeout" do
@@ -199,6 +223,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with SMTP server busy" do
@@ -206,6 +231,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with connection reset" do
@@ -213,6 +239,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with connection refused" do
@@ -220,6 +247,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with connection timeout" do
@@ -227,6 +255,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with timeout error" do
@@ -234,6 +263,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with socket error" do
@@ -241,6 +271,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
 
       context "with IO error (e.g. the SMTP connection was closed)" do
@@ -248,6 +279,7 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+        it_behaves_like "not reporting the error to AppSignal"
       end
     end
 
@@ -327,6 +359,16 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
           expect(job.logger).to have_received(:info).with(/Net::SMTPFatalError while sending email for #{described_class.name} to: #{Regexp.escape(other_signature.email)}/)
           expect(job.logger).to have_received(:info).with(/Stopped #{described_class.name} .* 1 of 2 emails were not sent/)
+        end
+
+        it "reports the error to AppSignal once for the batch, tagged with how many emails were not sent" do
+          transaction = instance_spy(Appsignal::Transaction)
+          allow(Appsignal).to receive(:send_error).and_yield(transaction)
+
+          job.perform_now
+
+          expect(Appsignal).to have_received(:send_error).with(an_instance_of(Net::SMTPFatalError)).once
+          expect(transaction).to have_received(:add_tags).with(hash_including(petition_id: petition.id, unsent: 1, batch_size: 2))
         end
       end
 
