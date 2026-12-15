@@ -1,9 +1,9 @@
 require 'net/smtp'
 
 module EmailDelivery
-  # Send a single email to a recipient informing them about a petition that they have signed
+  # Send an email to a batch of recipients informing them about a petition that they have signed
   # Implemented as a custom job rather than using action mailers #deliver_later so we can do
-  # extra checking before sending the email
+  # extra checking before sending each email and reuse the SMTP connection across the batch
 
   extend ActiveSupport::Concern
 
@@ -21,6 +21,7 @@ module EmailDelivery
     Errno::ETIMEDOUT,
     Timeout::Error,
     EOFError,
+    IOError,
     SocketError
   ]
 
@@ -41,14 +42,30 @@ module EmailDelivery
   end
 
   def perform(args)
-    @signature = args[:signature]
     @petition = args[:petition]
     @requested_at = args[:requested_at].in_time_zone
     @timestamp_name = args[:timestamp_name]
 
-    if can_send_email?
-      send_email
-      record_email_sent
+    # Jobs enqueued before batching was introduced have a single signature
+    # TODO: remove the fallback once those jobs have been processed
+    signature_ids = args.fetch(:signature_ids) { [args.fetch(:signature).id] }
+
+    return unless petition_has_not_been_updated?
+
+    signatures = signatures_to_email(signature_ids)
+    return if signatures.empty?
+
+    with_mail_connection do |deliver|
+      signatures.each do |signature|
+        @signature = signature
+
+        begin
+          deliver.call(create_email)
+          record_email_sent
+        rescue *PERMANENT_FAILURES => exception
+          log_exception(exception)
+        end
+      end
     end
   end
 
@@ -59,15 +76,44 @@ module EmailDelivery
   end
 
   def log_message(exception)
-    "#{exception.class.name} while sending email for #{self.class.name} to: #{signature.email} for #{petition.action}"
+    if signature
+      "#{exception.class.name} while sending email for #{self.class.name} to: #{signature.email} for #{petition.action}"
+    else
+      "#{exception.class.name} while sending email for #{self.class.name} for #{petition.action}"
+    end
   end
 
-  def can_send_email?
-    petition_has_not_been_updated? && email_not_previously_sent?
+  # Filters out any signatures that have already been sent the email, e.g.
+  # when a batch is retried after a temporary failure part way through.
+  def signatures_to_email(signature_ids)
+    petition.signatures_to_email_for(timestamp_name).where(id: signature_ids).order(:id).to_a
   end
 
-  def send_email
-    create_email.deliver_now
+  # Yields a callable that delivers an email. When delivering via SMTP the
+  # same connection is reused for every email in the batch, avoiding a new
+  # TCP connection, TLS handshake and authentication for each one.
+  def with_mail_connection
+    if ActionMailer::Base.delivery_method == :smtp
+      # Use Mail's own session setup so that TLS, timeouts and authentication
+      # are configured exactly as they would be for a regular SMTP delivery.
+      Mail::SMTP.new(ActionMailer::Base.smtp_settings).send(:start_smtp_session) do |connection|
+        yield ->(email) { deliver_over_connection(connection, email) }
+      end
+    else
+      yield ->(email) { email.deliver_now }
+    end
+  end
+
+  def deliver_over_connection(connection, email)
+    # Swap the delivery method on the message but still deliver via
+    # ActionMailer so that interceptors, observers and instrumentation run.
+    email.message.delivery_method(Mail::SMTPConnection, connection: connection)
+    email.deliver_now
+  rescue *PERMANENT_FAILURES
+    # A rejected recipient leaves the SMTP transaction open so reset
+    # it before the next email is sent over the same connection.
+    connection.rset rescue nil
+    raise
   end
 
   def mailer
@@ -90,20 +136,13 @@ module EmailDelivery
   end
 
   def petition_timestamp
-    petition.get_email_requested_at_for(timestamp_name)
+    @petition_timestamp ||= petition.get_email_requested_at_for(timestamp_name)
   end
 
   # We do not want to send the email if the petition has been updated
   # As email sending is enqueued straight after a petition has been updated
   def petition_has_not_been_updated?
     (petition_timestamp - requested_at.in_time_zone).abs < 1
-  end
-
-  # Have we already sent an email for this petition version?
-  # If we have then the timestamp for the signature will match the timestamp for the petition
-  def email_not_previously_sent?
-    # check that the signature is still in the list of signatures
-    petition.signatures_to_email_for(timestamp_name).where(id: signature.id).exists?
   end
 
   def set_appsignal_namespace
