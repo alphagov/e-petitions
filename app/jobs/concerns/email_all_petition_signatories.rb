@@ -10,6 +10,9 @@ module EmailAllPetitionSignatories
     class_attribute :email_delivery_job_class
     class_attribute :timestamp_name
 
+    # Number of signatures each delivery job sends emails to
+    class_attribute :batch_size, default: 100
+
     attr_reader :petition, :requested_at, :scope
 
     queue_as :high_priority
@@ -72,21 +75,21 @@ module EmailAllPetitionSignatories
 
   private
 
-  # Batches the signataries to send emails to in groups of 1000
-  # and enqueues a job to do the actual sending
+  # Splits the signatories into batches of `batch_size` and enqueues
+  # one job per batch to do the actual sending
   def enqueue_send_email_jobs
     Appsignal.ignore_instrumentation_events do
       run_callbacks :enqueue_send_email_jobs do
-        signatures_to_email.find_each do |signature|
-          email_delivery_job_class.perform_later(**mailer_arguments(signature))
+        signatures_to_email.in_batches(of: batch_size) do |batch|
+          email_delivery_job_class.perform_later(**mailer_arguments(batch.ids))
         end
       end
     end
   end
 
-  def mailer_arguments(signature)
+  def mailer_arguments(signature_ids)
     {
-      signature:      signature,
+      signature_ids:  signature_ids,
       timestamp_name: timestamp_name,
       petition:       petition,
       requested_at:   requested_at

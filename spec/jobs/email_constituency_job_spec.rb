@@ -11,7 +11,6 @@ RSpec.describe EmailConstituencyJob, type: :job do
 
   before do
     petition.set_email_requested_at_for('petition_mailshot', to: mailshot_requested_at)
-    allow(petition).to receive_message_chain(:signatures_to_email_for, :find_each).and_yield(signature)
   end
 
   it_behaves_like "job to enqueue signatory mailing jobs"

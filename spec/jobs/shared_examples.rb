@@ -8,6 +8,10 @@ RSpec.shared_examples_for "job to enqueue signatory mailing jobs" do |work_proc|
     }
   end
 
+  before do
+    allow(petition).to receive_message_chain(:signatures_to_email_for, :in_batches).and_yield(signature.class.where(id: signature.id))
+  end
+
   describe '.run_later_tonight' do
     let(:petition_gid) { { "_aj_globalid" => petition.to_global_id.to_s } }
 
@@ -63,6 +67,7 @@ RSpec.shared_examples_for "job to enqueue signatory mailing jobs" do |work_proc|
       instance_exec(&work_proc)
       args = enqueued_jobs.first[:args].first
 
+      expect(args["signature_ids"]).to eq([signature.id])
       expect(args["timestamp_name"]).to eq(subject.timestamp_name)
       expect(args["requested_at"]).to eq(requested_at_as_string)
     end
@@ -235,6 +240,153 @@ RSpec.shared_examples_for "a job to send an signatory email" do
 
         it_behaves_like "catching errors during individual email sending"
         it_behaves_like "retrying the email delivery"
+      end
+
+      context "with IO error (e.g. the SMTP connection was closed)" do
+        let(:exception_class) { IOError }
+
+        it_behaves_like "catching errors during individual email sending"
+        it_behaves_like "retrying the email delivery"
+      end
+    end
+
+    context "when the job was enqueued with a single signature before batching" do
+      let(:job) { described_class.new(arguments.except(:signature_ids).merge(signature: signature)) }
+
+      it "sends the email" do
+        expect { job.perform_now }.to change(ActionMailer::Base.deliveries, :size).by(1)
+      end
+
+      it "records the email being sent" do
+        expect {
+          job.perform_now
+        }.to change {
+          signature.reload.get_email_sent_at_for(timestamp_name)
+        }.from(nil).to(requested_at)
+      end
+    end
+
+    context "with a batch of signatures" do
+      let(:signature_factory) { signature.is_a?(Archived::Signature) ? :archived_signature : :validated_signature }
+      let(:other_signature) { FactoryBot.create(signature_factory, petition: petition) }
+      let(:job) { described_class.new(arguments.merge(signature_ids: [signature.id, other_signature.id])) }
+
+      def email_sent_at(signature)
+        signature.reload.get_email_sent_at_for(timestamp_name)
+      end
+
+      it "sends an email to each signature" do
+        expect { job.perform_now }.to change(ActionMailer::Base.deliveries, :size).by(2)
+        expect(ActionMailer::Base.deliveries.flat_map(&:to)).to contain_exactly(signature.email, other_signature.email)
+      end
+
+      it "records the email being sent for each signature" do
+        job.perform_now
+
+        expect(email_sent_at(signature)).to eq(requested_at)
+        expect(email_sent_at(other_signature)).to eq(requested_at)
+      end
+
+      it "skips signatures that have already been sent the email" do
+        signature.set_email_sent_at_for(timestamp_name, to: requested_at)
+
+        expect { job.perform_now }.to change(ActionMailer::Base.deliveries, :size).by(1)
+        expect(ActionMailer::Base.deliveries.last.to).to eq([other_signature.email])
+      end
+
+      context "when sending to one of the signatures fails permanently" do
+        before do
+          calls = 0
+
+          allow(job).to receive(:create_email).and_wrap_original do |original|
+            calls += 1
+            calls == 1 ? raise(Net::SMTPFatalError, "550 Rejected") : original.call
+          end
+        end
+
+        it "doesn't retry the job" do
+          expect(job).not_to receive(:retry_job)
+          job.perform_now
+        end
+
+        it "carries on sending to the rest of the batch" do
+          expect { job.perform_now }.to change(ActionMailer::Base.deliveries, :size).by(1)
+        end
+
+        it "only records the emails that were sent" do
+          job.perform_now
+
+          expect(email_sent_at(signature)).to be_nil
+          expect(email_sent_at(other_signature)).to eq(requested_at)
+        end
+      end
+
+      context "when sending to one of the signatures fails temporarily" do
+        before do
+          calls = 0
+
+          allow(job).to receive(:create_email).and_wrap_original do |original|
+            calls += 1
+            calls == 2 ? raise(Net::SMTPServerBusy, "421 Busy") : original.call
+          end
+        end
+
+        it "retries the job" do
+          expect(job).to receive(:retry_job)
+          job.perform_now
+        end
+
+        it "records the emails sent before the failure so they are skipped on retry" do
+          job.perform_now
+
+          expect(email_sent_at(signature)).to eq(requested_at)
+          expect(email_sent_at(other_signature)).to be_nil
+        end
+      end
+
+      context "when delivering via SMTP" do
+        let(:smtp) { instance_spy(Net::SMTP) }
+
+        before do
+          allow(ActionMailer::Base).to receive(:delivery_method).and_return(:smtp)
+          allow(Net::SMTP).to receive(:new).and_return(smtp)
+          allow(smtp).to receive(:start).and_yield(smtp)
+        end
+
+        it "sends every email in the batch over a single connection" do
+          job.perform_now
+
+          expect(Net::SMTP).to have_received(:new).once
+          expect(smtp).to have_received(:start).once
+          expect(smtp).to have_received(:sendmail).twice
+        end
+
+        it "records the email being sent for each signature" do
+          job.perform_now
+
+          expect(email_sent_at(signature)).to eq(requested_at)
+          expect(email_sent_at(other_signature)).to eq(requested_at)
+        end
+
+        context "and a recipient is rejected" do
+          before do
+            calls = 0
+
+            allow(smtp).to receive(:sendmail) do
+              calls += 1
+              raise Net::SMTPFatalError, "550 Rejected" if calls == 1
+            end
+          end
+
+          it "resets the SMTP session and carries on with the rest of the batch" do
+            job.perform_now
+
+            expect(smtp).to have_received(:rset).once
+            expect(smtp).to have_received(:sendmail).twice
+            expect(email_sent_at(signature)).to be_nil
+            expect(email_sent_at(other_signature)).to eq(requested_at)
+          end
+        end
       end
     end
   end
