@@ -126,6 +126,24 @@ class PetitionMailer < ApplicationMailer
       list_unsubscribe_post: one_click_unsubscribe
   end
 
+  def notify_signer_of_updated_threshold_response(petition, signature, government_response)
+    @petition, @signature, @government_response = petition, signature, government_response
+
+    mail to: @signature.email,
+      subject: subject_for(:notify_signer_of_updated_threshold_response, response_type: @government_response.response_type),
+      list_unsubscribe: unsubscribe_url,
+      list_unsubscribe_post: one_click_unsubscribe
+  end
+
+  def notify_creator_of_updated_threshold_response(petition, signature, government_response)
+    @petition, @signature, @government_response = petition, signature, government_response
+
+    mail to: @signature.email,
+      subject: subject_for(:notify_creator_of_updated_threshold_response, response_type: @government_response.response_type),
+      list_unsubscribe: unsubscribe_url,
+      list_unsubscribe_post: one_click_unsubscribe
+  end
+
   def notify_creator_of_closing_date_change(signature, petitions, remaining = 0, parliament = Parliament)
     @signature, @petitions = signature, petitions
     @count, @remaining = @petitions.size, remaining

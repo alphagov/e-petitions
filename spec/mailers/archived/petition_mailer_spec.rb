@@ -132,6 +132,93 @@ RSpec.describe Archived::PetitionMailer, type: :mailer do
     end
   end
 
+  describe "notifying signature of a revised or corrected Government response" do
+    let :petition do
+      FactoryBot.create(:archived_petition, :response,
+        action: "Allow organic vegetable vans to use red diesel",
+        response_summary: "Sounds like a good idea",
+        response_details: "We’ll get right on that"
+      )
+    end
+
+    let(:creator) do
+      FactoryBot.create(:archived_signature,
+        name: "Barry Butler",
+        email: "bazbutler@gmail.com",
+        creator: true,
+        petition: petition
+      )
+    end
+
+    let(:signer) do
+      FactoryBot.create(:archived_signature,
+        name: "Laura Palmer",
+        email: "laurapalmer@hotmail.com",
+        petition: petition
+      )
+    end
+
+    let(:government_response) do
+      FactoryBot.create(:archived_government_response,
+        petition: petition,
+        response_type: response_type,
+        summary: "Actually it sounds like a bad idea",
+        details: "We won’t be doing that",
+        responded_on: petition.government_response.responded_on + 1
+      )
+    end
+
+    %w[revised corrected].each do |type|
+      context "when the response is #{type}" do
+        let(:response_type) { type }
+
+        {
+          "creator" => [:notify_creator_of_updated_threshold_response, :creator, "Barry Butler", "bazbutler@gmail.com"],
+          "signer" => [:notify_signer_of_updated_threshold_response, :signer, "Laura Palmer", "laurapalmer@hotmail.com"]
+        }.each do |recipient, (method, signature_name, name, email)|
+          context "and the signature is the #{recipient}" do
+            let(:signature) { public_send(signature_name) }
+            subject(:mail) { described_class.public_send(method, petition, signature, government_response) }
+
+            it "is sent to the right address" do
+              expect(mail.to).to eq([email])
+            end
+
+            it "has the correct subject" do
+              expect(mail).to have_subject("Government has issued a #{type} response to “Allow organic vegetable vans to use red diesel”")
+            end
+
+            it "addresses the signatory by name" do
+              expect(mail).to have_body_text("Dear #{name},")
+            end
+
+            it "includes a link to the petition page" do
+              expect(mail).to have_body_text(%r[https://petition.parliament.uk/archived/petitions/#{petition.id}])
+            end
+
+            it "explains that the response has been #{type}" do
+              expect(mail).to have_body_text("has received a #{type} response from the Government to this petition")
+              expect(mail).to have_body_text("This #{type} response has now been uploaded to the petitions website")
+            end
+
+            it "includes a link to read the response online" do
+              expect(mail).to have_body_text(%r[https://petition.parliament.uk/archived/petitions/#{petition.id}\?reveal_response=yes#response])
+            end
+
+            it "doesn't include the response itself" do
+              expect(mail).not_to have_body_text("Actually it sounds like a bad idea")
+              expect(mail).not_to have_body_text("We won’t be doing that")
+            end
+
+            it "has a List-Unsubscribe header" do
+              expect(mail).to have_header("List-Unsubscribe", %r[/signatures/#{signature.id}/unsubscribe\?token=#{signature.unsubscribe_token}])
+            end
+          end
+        end
+      end
+    end
+  end
+
   describe "notifying signature of a debate being scheduled" do
     let :petition do
       FactoryBot.create(:archived_petition, :scheduled_for_debate,
