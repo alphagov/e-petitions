@@ -12,7 +12,7 @@ RSpec.describe Archived::DeliverPetitionEmailJob, type: :job do
 
   let :arguments do
     {
-      signature: signature,
+      signature_ids: [signature.id],
       timestamp_name: timestamp_name,
       petition: petition,
       requested_at: requested_at_as_string,
@@ -29,6 +29,7 @@ RSpec.describe Archived::DeliverPetitionEmailJob, type: :job do
   context "when the signature is the creator" do
     before do
       allow(signature).to receive(:creator?).and_return(true)
+      allow(subject).to receive(:signatures_to_email).and_return([signature])
     end
 
     it "uses the correct mailer method to generate the email" do
@@ -40,6 +41,7 @@ RSpec.describe Archived::DeliverPetitionEmailJob, type: :job do
   context "when the signature is not the creator" do
     before do
       allow(signature).to receive(:creator?).and_return(false)
+      allow(subject).to receive(:signatures_to_email).and_return([signature])
     end
 
     it "uses the correct mailer method to generate the email" do
