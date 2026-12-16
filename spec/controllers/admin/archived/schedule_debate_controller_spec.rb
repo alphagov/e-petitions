@@ -250,7 +250,7 @@ RSpec.describe Admin::Archived::ScheduleDebateController, type: :controller, adm
           params = {
             petition_id: petition.id,
             archived_petition: scheduled_debate_date_attributes,
-            save: "Save"
+            save: "Publish date"
           }
 
           patch :update, params: params.merge(overrides)
