@@ -369,4 +369,55 @@ RSpec.describe AdminHelper, type: :helper do
       end
     end
   end
+  describe "#petitioners_emailed" do
+    let(:email) { FactoryBot.build(:petition_email, created_at: Time.utc(2026, 12, 1)) }
+
+    context "when the emails have been enqueued" do
+      before do
+        email.email_count = 12345
+        email.emails_requested_at = Time.utc(2026, 12, 1, 11, 0, 0)
+        email.emails_enqueued_at = Time.utc(2026, 12, 2, 1, 30, 0)
+      end
+
+      it "returns the count formatted with a thousands separator" do
+        expect(helper.petitioners_emailed(email)).to eq("12,345")
+      end
+    end
+
+    context "when the emails are pending" do
+      before do
+        email.emails_requested_at = Time.utc(2026, 12, 1, 11, 0, 0)
+      end
+
+      it "returns 'Pending'" do
+        expect(helper.petitioners_emailed(email)).to eq("Pending")
+      end
+    end
+
+    context "when the emails have been requested again after being enqueued" do
+      before do
+        email.email_count = 12345
+        email.emails_enqueued_at = Time.utc(2026, 12, 2, 1, 30, 0)
+        email.emails_requested_at = Time.utc(2026, 12, 3, 11, 0, 0)
+      end
+
+      it "returns 'Pending'" do
+        expect(helper.petitioners_emailed(email)).to eq("Pending")
+      end
+    end
+
+    context "when the emails have not been sent" do
+      it "returns 'Not sent'" do
+        expect(helper.petitioners_emailed(email)).to eq("Not sent")
+      end
+    end
+
+    context "when it's not known whether the emails were sent" do
+      let(:email) { FactoryBot.build(:petition_email, created_at: Time.utc(2023, 6, 1)) }
+
+      it "returns an en dash" do
+        expect(helper.petitioners_emailed(email)).to eq("–")
+      end
+    end
+  end
 end

@@ -77,3 +77,8 @@ Then(/^the feedback email address should not have been emailed a copy$/) do
     Then "#{signatory.email}" should receive no emails
   )
 end
+
+Then(/^the related activity "(.*?)" should show "(.*?)" petitioners emailed$/) do |subject, status|
+  row = find(:xpath, "//table[contains(@class, 'petition-emails')]//tr[td[1][normalize-space() = '#{subject}']]")
+  expect(row).to have_css("td:nth-child(3)", exact_text: status)
+end

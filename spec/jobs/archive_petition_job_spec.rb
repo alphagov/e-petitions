@@ -350,6 +350,7 @@ RSpec.describe ArchivePetitionJob, type: :job do
         body: "We will not be doing the things you asked about",
         occurred_on: "2024-10-31",
         email_count: 216,
+        emails_requested_at: 7.months.ago,
         emails_enqueued_at: 6.months.ago
       }
     end
@@ -376,6 +377,10 @@ RSpec.describe ArchivePetitionJob, type: :job do
 
     it "copies the emails enqueued timestamp to the archived petition email" do
       expect(archived_email.emails_enqueued_at).to be_usec_precise_with(email.emails_enqueued_at)
+    end
+
+    it "copies the emails requested timestamp to the archived petition email" do
+      expect(archived_email.emails_requested_at).to be_usec_precise_with(email.emails_requested_at)
     end
   end
 

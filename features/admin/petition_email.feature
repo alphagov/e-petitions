@@ -21,6 +21,8 @@ Feature: Emailing petitioner supporters
     And the petition creator should have been emailed with the update
     And all the signatories of the petition should have been emailed with the update
     And the feedback email address should have been emailed a copy
+    When I go to the admin email petitioners form page for "Ban Badger Baiting"
+    Then the related activity "Petition email subject" should show "6" petitioners emailed
 
   Scenario: Saving an email to all petitioners
     Given an open petition "Ban Badger Baiting" with some signatures
@@ -40,6 +42,8 @@ Feature: Emailing petitioner supporters
     And the petition creator should not have been emailed with the update
     And all the signatories of the petition should not have been emailed with the update
     And the feedback email address should not have been emailed a copy
+    When I go to the admin email petitioners form page for "Ban Badger Baiting"
+    Then the related activity "Petition email subject" should show "Not sent" petitioners emailed
 
   Scenario: Updating an email to all petitioners
     Given an open petition "Ban Badger Baiting" with some signatures

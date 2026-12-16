@@ -60,6 +60,18 @@ module AdminHelper
     options_from_collection_for_select(archived_parliaments, :id, :name, selected)
   end
 
+  def petitioners_emailed(email)
+    if email.emails_pending?
+      "Pending"
+    elsif email.emails_enqueued_at?
+      number_with_delimiter(email.email_count)
+    elsif email.emails_status_unknown?
+      "–"
+    else
+      "Not sent"
+    end
+  end
+
   def email_petitioners_with_count_submit_button(form, petition, type, options = {})
     i18n_options = {
       scope: :admin, count: petition.signature_count,
