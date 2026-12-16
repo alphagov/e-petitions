@@ -11,7 +11,7 @@ class Admin::GovernmentResponsesController < Admin::AdminController
   def create
     if @government_response.update(government_response_params)
       if send_email_to_petitioners?
-        EmailThresholdResponseJob.run_later_tonight(petition: @petition)
+        schedule_email_petitioners_job
         message = :email_sent_overnight
       else
         message = :government_response_created
@@ -29,7 +29,7 @@ class Admin::GovernmentResponsesController < Admin::AdminController
   def update
     if @government_response.update(government_response_params)
       if send_email_to_petitioners?
-        EmailThresholdResponseJob.run_later_tonight(petition: @petition)
+        schedule_email_petitioners_job
         message = :email_sent_overnight
       else
         message = :government_response_updated
@@ -77,6 +77,10 @@ class Admin::GovernmentResponsesController < Admin::AdminController
     else
       {}
     end
+  end
+
+  def schedule_email_petitioners_job
+    EmailThresholdResponseJob.run_later_tonight(petition: @petition, response: @government_response)
   end
 
   def send_email_to_petitioners?

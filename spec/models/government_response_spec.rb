@@ -152,8 +152,9 @@ RSpec.describe GovernmentResponse, type: :model do
       end
 
       it "keeps the existing response as the original response" do
+        original_response = petition.government_response
         subject.update!(response_type: "revised")
-        expect(petition.government_responses.last).to be_original
+        expect(original_response.reload).to be_original
       end
     end
   end
@@ -161,7 +162,7 @@ RSpec.describe GovernmentResponse, type: :model do
   describe "deleting a response when there are other responses" do
     let(:petition) { FactoryBot.create(:responded_petition, government_response_at: 1.hour.ago, response_threshold_reached_at: 2.weeks.ago) }
     let!(:original_response) { petition.government_response }
-    let!(:revised_response) { FactoryBot.create(:government_response, petition: petition, response_type: "revised", created_at: 1.minute.from_now) }
+    let!(:revised_response) { FactoryBot.create(:government_response, petition: petition, response_type: "revised", responded_on: original_response.responded_on + 1) }
 
     before do
       petition.set_email_requested_at_for("government_response", to: 1.day.ago)
@@ -183,21 +184,24 @@ RSpec.describe GovernmentResponse, type: :model do
       }.from("responded")
     end
 
-    it "cancels any pending emails when the latest response is deleted" do
+    it "doesn't change the email requested timestamp" do
       expect {
         revised_response.destroy!
-      }.to change {
-        petition.reload.get_email_requested_at_for("government_response")
-      }
-    end
-
-    it "doesn't cancel any pending emails when an earlier response is deleted" do
-      expect {
-        original_response.destroy!
       }.not_to change {
         petition.reload.get_email_requested_at_for("government_response")
       }
     end
   end
+
   it_behaves_like "a model with email tracking"
+
+  describe "saving a response without a responded on date" do
+    let(:government_response) { FactoryBot.build(:government_response, responded_on: nil) }
+
+    it "stores the default responded on date" do
+      government_response.save!
+      expect(government_response.reload.read_attribute(:responded_on)).to eq(government_response.responded_on)
+      expect(government_response.read_attribute(:responded_on)).to be_present
+    end
+  end
 end

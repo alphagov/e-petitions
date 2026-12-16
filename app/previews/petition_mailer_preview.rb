@@ -43,7 +43,7 @@ class PetitionMailerPreview < ActionMailer::Preview
   end
 
   def notify_signer_of_threshold_response
-    PetitionMailer.notify_signer_of_threshold_response(petition, signature)
+    PetitionMailer.notify_signer_of_threshold_response(petition, signature, petition.government_response)
   end
 
   def notify_signer_of_debate_scheduled
@@ -51,7 +51,7 @@ class PetitionMailerPreview < ActionMailer::Preview
   end
 
   def notify_creator_of_threshold_response
-    PetitionMailer.notify_creator_of_threshold_response(petition, creator)
+    PetitionMailer.notify_creator_of_threshold_response(petition, creator, petition.government_response)
   end
 
   def notify_creator_of_debate_scheduled

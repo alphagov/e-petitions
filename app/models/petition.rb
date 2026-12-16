@@ -101,7 +101,7 @@ class Petition < ActiveRecord::Base
   has_many :country_petition_journals, dependent: :destroy
   has_many :constituency_petition_journals, dependent: :destroy
   has_many :emails, dependent: :destroy
-  has_many :government_responses, -> { order(created_at: :desc) }, dependent: :destroy
+  has_many :government_responses, -> { latest_first }, dependent: :destroy
   has_many :mailshots, dependent: :destroy
   has_many :invalidations
   has_many :trending_ips, dependent: :delete_all
@@ -1009,10 +1009,8 @@ class Petition < ActiveRecord::Base
     state.in?(TODO_LIST_STATES)
   end
 
-  # The latest saved response - any unsaved responses being built in
-  # the moderation portal are ignored
   def government_response
-    government_responses.detect(&:persisted?)
+    government_responses.first
   end
 
   def government_response?

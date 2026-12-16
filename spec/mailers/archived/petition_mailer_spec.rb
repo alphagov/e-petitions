@@ -91,7 +91,7 @@ RSpec.describe Archived::PetitionMailer, type: :mailer do
 
     context "when the signature is the creator" do
       let(:signature) { creator }
-      subject(:mail) { described_class.notify_creator_of_threshold_response(petition, signature) }
+      subject(:mail) { described_class.notify_creator_of_threshold_response(petition, signature, petition.government_response) }
 
       it_behaves_like "a Government response email"
 
@@ -112,7 +112,7 @@ RSpec.describe Archived::PetitionMailer, type: :mailer do
 
     context "when the signature is not the creator" do
       let(:signature) { signer }
-      subject(:mail) { described_class.notify_signer_of_threshold_response(petition, signature) }
+      subject(:mail) { described_class.notify_signer_of_threshold_response(petition, signature, petition.government_response) }
 
       it_behaves_like "a Government response email"
 
