@@ -71,6 +71,57 @@
       @include bold-19;
       margin-top: 0;
     }
+
+    .button,
+    .button-secondary,
+    .button-warning {
+      @include media(mobile) {
+        font-size: 16px;
+      }
+    }
+
+    .button_to {
+      button, input[type=submit] {
+        font-size: 12px;
+      }
+    }
+
+    .new-activity {
+      > summary {
+        position: relative;
+        padding-left: 25px;
+        margin-bottom: $gutter-half;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+
+        &::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          margin: auto;
+          display: block;
+          width: 0;
+          height: 0;
+          border-style: solid;
+          border-color: transparent;
+          -webkit-clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+          clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+          border-width: 7px 0 7px 12.124px;
+          border-left-color: inherit;
+        }
+      }
+
+      &[open] > summary::before {
+        -webkit-clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+        clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+        border-width: 12.124px 7px 0 7px;
+        border-top-color: inherit;
+      }
+    }
   }
 
   .back-link {

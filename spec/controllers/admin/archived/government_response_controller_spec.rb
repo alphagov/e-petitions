@@ -345,7 +345,7 @@ RSpec.describe Admin::Archived::GovernmentResponseController, type: :controller,
           params = {
             petition_id: petition.id,
             archived_government_response: government_response_attributes,
-            save: "Save"
+            save: "Publish response"
           }
 
           patch :update, params: params.merge(overrides)
@@ -573,7 +573,7 @@ RSpec.describe Admin::Archived::GovernmentResponseController, type: :controller,
               details: "details 1"
             }
 
-            patch :update, params: { petition_id: petition.id, archived_government_response: response_attributes, save: "Save" }
+            patch :update, params: { petition_id: petition.id, archived_government_response: response_attributes, save: "Publish response" }
             expect(petition.government_response.summary).to eq("summmary 1")
 
             allow(petition).to receive(:government_response).and_return(nil, petition.government_response)
@@ -585,7 +585,7 @@ RSpec.describe Admin::Archived::GovernmentResponseController, type: :controller,
               details: "details 2"
             }
 
-            patch :update, params: { petition_id: petition.id, archived_government_response: response_attributes, save: "Save" }
+            patch :update, params: { petition_id: petition.id, archived_government_response: response_attributes, save: "Publish response" }
             expect(petition.reload_government_response.summary).to eq("summmary 2")
           }.not_to raise_error
         end

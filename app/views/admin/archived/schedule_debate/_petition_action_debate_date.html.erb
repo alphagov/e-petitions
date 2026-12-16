@@ -13,8 +13,8 @@
     <%= f.date_field :debate_scheduled_on, tabindex: increment, class: 'form-control' %>
   <% end %>
 
-  <%= email_petitioners_with_count_submit_button(f, petition) %>
-  <%= f.submit "Save", name: 'save', class: 'button-secondary' %>
+  <%= email_petitioners_with_count_submit_button(f, petition, "date") %>
+  <%= f.submit "Publish date", name: 'save', class: 'button-secondary' %>
   <%= link_to 'Cancel', admin_archived_petition_path(@petition), class: 'button-secondary' %>
 <% end %>
 
