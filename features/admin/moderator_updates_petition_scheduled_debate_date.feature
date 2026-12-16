@@ -8,7 +8,7 @@ Feature: Moderator updates petition scheduled debate date
     And I follow "More money for charities"
     And I follow "Scheduled debate date"
     And I fill in "Debate date" with "06/12/2015"
-    And I press "Email 6 petitioners"
+    And I press "Email and publish date"
     Then I should see "Email will be sent overnight"
     And the petition creator should have been emailed about the scheduled debate
     And all the signatories of the petition should have been emailed about the scheduled debate

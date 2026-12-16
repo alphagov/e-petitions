@@ -60,7 +60,27 @@ module AdminHelper
     options_from_collection_for_select(archived_parliaments, :id, :name, selected)
   end
 
-  def email_petitioners_with_count_submit_button(form, petition, options = {})
+  def petitioners_emailed(email)
+    if email.emails_pending?
+      "Pending"
+    elsif email.emails_enqueued_at?
+      number_with_delimiter(email.email_count)
+    elsif email.emails_status_unknown?
+      "–"
+    else
+      "Not sent"
+    end
+  end
+
+  def government_response_type(response)
+    response.response_type? ? response.response_type.humanize : "Original"
+  end
+
+  def government_response_type_options(response)
+    response.class::RESPONSE_TYPES.map { |type| [type.humanize, type] }
+  end
+
+  def email_petitioners_with_count_submit_button(form, petition, type, options = {})
     i18n_options = {
       scope: :admin, count: petition.signature_count,
       formatted_count: number_with_delimiter(petition.signature_count)
@@ -71,7 +91,7 @@ module AdminHelper
       data: { confirm: t(:email_confirm, **i18n_options) }
     }.merge(options)
 
-    form.submit(t(:email_button, **i18n_options), html_options)
+    form.submit(t(:email_button, scope: :admin, type: type), html_options)
   end
 
   def fraudulent_domains?(since: 1.hour.ago, limit: 10)

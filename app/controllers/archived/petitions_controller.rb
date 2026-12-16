@@ -64,7 +64,7 @@ class Archived::PetitionsController < PublicController
     end
 
     if json_request?
-      scope = scope.preload(:creator, :rejection, :government_response, :debate_outcome)
+      scope = scope.preload(:creator, :rejection, :government_responses, :debate_outcome)
     end
 
     @petitions = scope.search(params)

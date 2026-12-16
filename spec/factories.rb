@@ -115,7 +115,7 @@ FactoryBot.define do
       end
 
       after(:build) do |petition, evaluator|
-        petition.build_government_response do |r|
+        petition.government_responses.build do |r|
           r.summary = evaluator.response_summary
           r.details = evaluator.response_details
         end
@@ -569,7 +569,7 @@ FactoryBot.define do
     end
 
     after(:create) do |petition, evaluator|
-      petition.create_government_response! do |r|
+      petition.government_responses.create! do |r|
         r.summary = evaluator.response_summary
         r.details = evaluator.response_details
       end

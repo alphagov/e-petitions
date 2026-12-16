@@ -1,11 +1,12 @@
-<li id="response">
-  <%= time_tag(petition.responded_on) do %>
-    <strong><%= short_date_format(petition.responded_on) %></strong>
+<% latest = latest_government_response?(petition, context) %>
+<%= tag.li(id: latest ? "response" : nil) do %>
+  <%= time_tag(context.responded_on) do %>
+    <strong><%= short_date_format(context.responded_on) %></strong>
   <% end %>
 
   <div>
     <h3>
-      Government responded to this petition
+      <%= government_response_heading(petition, context) %>
     </h3>
 
     <% if context.summary? %>
@@ -15,7 +16,7 @@
 
       <% if context.details? %>
         <div class="response-details">
-          <%= tag.details(open: reveal_government_response?) do %>
+          <%= tag.details(open: latest && reveal_government_response?) do %>
             <summary>
               <span>Read the response in full</span>
             </summary>
@@ -31,4 +32,4 @@
       </div>
     <% end %>
   </div>
-</li>
+<% end %>

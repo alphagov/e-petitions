@@ -197,9 +197,7 @@ Rails.application.routes.draw do
           resource :removal, controller: 'petition_removals'
         end
 
-        scope only: %i[show update destroy] do
-          resource :government_response, path: 'government-response', controller: 'government_response'
-        end
+        resources :government_responses, path: 'government-responses', except: %i[index show]
 
         resources :signatures, only: %i[index destroy] do
           member do
@@ -270,9 +268,7 @@ Rails.application.routes.draw do
             resource :removal, controller: 'petition_removals'
           end
 
-          scope only: %i[show update destroy] do
-            resource :government_response, path: 'government-response', controller: 'government_response'
-          end
+          resources :government_responses, path: 'government-responses', except: %i[index show]
         end
 
         resources :signatures, only: %i[index destroy] do
