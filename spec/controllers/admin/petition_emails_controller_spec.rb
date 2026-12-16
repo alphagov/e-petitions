@@ -179,6 +179,15 @@ RSpec.describe Admin::PetitionEmailsController, type: :controller, admin: true d
               expect(email.sent_by).to eq user.pretty_name
             end
 
+            it 'records when the emails were requested' do
+              freeze_time do
+                do_post
+                petition.reload
+                email = petition.emails.last
+                expect(email.emails_requested_at).to eq(Time.current)
+              end
+            end
+
             context "emails out the petition email" do
               before do
                 3.times do |i|
@@ -340,6 +349,13 @@ RSpec.describe Admin::PetitionEmailsController, type: :controller, admin: true d
               expect(email.body).to eq "Petition email body"
               expect(email.occurred_on).to eq Date.civil(2024, 10, 31)
               expect(email.sent_by).to eq user.pretty_name
+            end
+
+            it 'does not record that the emails were requested' do
+              do_post
+              petition.reload
+              email = petition.emails.last
+              expect(email.emails_requested_at).to be_nil
             end
 
             context "does not email out the petition email" do
@@ -558,6 +574,15 @@ RSpec.describe Admin::PetitionEmailsController, type: :controller, admin: true d
               expect(email.sent_by).to eq user.pretty_name
             end
 
+            it 'records when the emails were requested' do
+              freeze_time do
+                do_patch
+                petition.reload
+                email = petition.emails.last
+                expect(email.emails_requested_at).to eq(Time.current)
+              end
+            end
+
             context "emails out the petition email" do
               before do
                 3.times do |i|
@@ -730,6 +755,12 @@ RSpec.describe Admin::PetitionEmailsController, type: :controller, admin: true d
               expect(email.body).to eq "New petition email body"
               expect(email.occurred_on).to eq Date.civil(2025, 10, 31)
               expect(email.sent_by).to eq user.pretty_name
+            end
+
+            it 'does not record that the emails were requested' do
+              do_patch
+              email.reload
+              expect(email.emails_requested_at).to be_nil
             end
 
             context "does not email out the petition email" do
