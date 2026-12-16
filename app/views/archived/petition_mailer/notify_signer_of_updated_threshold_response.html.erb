@@ -1,0 +1,11 @@
+<%= render "reason" %>
+<p>Dear <%= @signature.name %>,</p>
+
+<p>You recently signed the petition <%= link_to "“#{@petition.action}”", archived_petition_url(@petition) %></p>
+
+<p>The Petitions Committee (the group of MPs who oversee the petitions system) has received a <%= @government_response.response_type %> response from the Government to this petition.</p>
+
+<p>This <%= @government_response.response_type %> response has now been uploaded to the petitions website and you can find it here <%= link_to nil, archived_petition_url(@petition, reveal_response: "yes", anchor: "response") %>.</p>
+
+<%= render "footer" %>
+<%= render "unsubscribe" %>

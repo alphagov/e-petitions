@@ -197,6 +197,8 @@ en-GB:
           Parliament will debate “%{action}”
         notify_signer_of_threshold_response: |-
           Government responded to “%{action}”
+        notify_signer_of_updated_threshold_response: |-
+          Government has issued a %{response_type} response to “%{action}”
 
         # Emails to people who create petitions
         email_creator: |-
@@ -211,6 +213,8 @@ en-GB:
           Parliament will debate “%{action}”
         notify_creator_of_threshold_response: |-
           Government responded to “%{action}”
+        notify_creator_of_updated_threshold_response: |-
+          Government has issued a %{response_type} response to “%{action}”
         notify_creator_that_moderation_is_delayed: |-
           %{subject}
         privacy_policy_update_email:  |-
