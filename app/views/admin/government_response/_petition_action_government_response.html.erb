@@ -20,11 +20,11 @@
     <p class="character-count">10000 characters max</p>
   <% end %>
 
-  <%= email_petitioners_with_count_submit_button(f, petition, disabled: @petition.editing_disabled?) %>
+  <%= email_petitioners_with_count_submit_button(f, petition, "response", disabled: @petition.editing_disabled?) %>
   <% if @government_response.persisted? %>
     <%= link_to "Delete", admin_petition_government_response_path(@petition), class: "button-warning", method: :delete, data: { confirm: "Are you sure you want to delete the Government response?" } %>
   <% end %>
-  <%= f.submit "Save", name: "save", class: "button-secondary", disabled: @petition.editing_disabled? %>
+  <%= f.submit "Publish response", name: "save", class: "button-secondary", disabled: @petition.editing_disabled? %>
   <%= link_to "Cancel", admin_petition_path(@petition), class: "button-secondary" %>
 <% end %>
 
