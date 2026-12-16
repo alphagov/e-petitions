@@ -160,6 +160,12 @@ RSpec.describe Admin::GovernmentResponsesController, type: :controller, admin: t
           end
         end
 
+        it 'queues the job with the new response' do
+          do_email
+          response = petition.reload.government_response
+          expect(EmailThresholdResponseJob).to have_been_enqueued.with(hash_including(petition: petition, response: response))
+        end
+
         it 'records when the emails were requested' do
           freeze_time do
             do_email
@@ -251,6 +257,7 @@ RSpec.describe Admin::GovernmentResponsesController, type: :controller, admin: t
 
         it 'adds a revised response that becomes the Government response' do
           government_response_attributes[:response_type] = "revised"
+          government_response_attributes[:responded_on] = original_response.responded_on + 1
 
           expect {
             do_post(save: "Publish response")
@@ -348,6 +355,11 @@ RSpec.describe Admin::GovernmentResponsesController, type: :controller, admin: t
           end
         end
 
+        it 'queues the job with the updated response' do
+          do_patch(save_and_email: "Email and publish response")
+          expect(EmailThresholdResponseJob).to have_been_enqueued.with(hash_including(petition: petition, response: government_response))
+        end
+
         it 'records when the emails were requested' do
           freeze_time do
             do_patch(save_and_email: "Email and publish response")
@@ -378,7 +390,7 @@ RSpec.describe Admin::GovernmentResponsesController, type: :controller, admin: t
 
       context 'when updating a revised response' do
         let!(:revised_response) do
-          FactoryBot.create(:government_response, petition: petition, response_type: "revised", created_at: 1.minute.from_now)
+          FactoryBot.create(:government_response, petition: petition, response_type: "revised", responded_on: petition.government_response.responded_on + 1)
         end
 
         it 'updates the response type' do
@@ -439,7 +451,7 @@ RSpec.describe Admin::GovernmentResponsesController, type: :controller, admin: t
 
       context 'when there are other Government responses' do
         let!(:revised_response) do
-          FactoryBot.create(:government_response, petition: petition, response_type: "revised", created_at: 1.minute.from_now)
+          FactoryBot.create(:government_response, petition: petition, response_type: "revised", responded_on: petition.government_response.responded_on + 1)
         end
 
         it 'deletes only the requested Government response' do

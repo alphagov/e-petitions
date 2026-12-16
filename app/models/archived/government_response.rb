@@ -17,6 +17,8 @@ module Archived
     validates :details, length: { maximum: 10000 }, allow_blank: true
     validates :responded_on, presence: true
 
+    before_save { self[:responded_on] ||= default_responded_on }
+
     after_create do
       petition.touch(:government_response_at) unless petition.government_response_at?
     end
@@ -26,10 +28,7 @@ module Archived
     end
 
     after_destroy do
-      if petition.government_responses.exists?
-        # This prevents any enqueued email jobs for this response from being sent
-        petition.set_email_requested_at_for("government_response") if latest?
-      else
+      unless petition.government_responses.exists?
         # This prevents any enqueued email jobs from being sent
         petition.set_email_requested_at_for("government_response")
 
@@ -38,6 +37,12 @@ module Archived
           government_response_at: nil,
           response_state: response_state_after_destruction
         )
+      end
+    end
+
+    class << self
+      def latest_first
+        order(responded_on: :desc, created_at: :desc)
       end
     end
 
@@ -56,10 +61,6 @@ module Archived
     end
 
     private
-
-    def latest?
-      petition.government_responses.where(created_at: created_at..).none?
-    end
 
     def default_responded_on
       if petition && petition.government_response_at

@@ -7,6 +7,7 @@ RSpec.describe Archived::DeliverThresholdResponseEmailJob, type: :job do
 
   let(:petition) { FactoryBot.create(:archived_petition, :response) }
   let(:signature) { FactoryBot.create(:archived_signature, petition: petition) }
+  let(:response) { petition.government_response }
   let(:timestamp_name) { 'government_response' }
 
   let :arguments do
@@ -14,7 +15,8 @@ RSpec.describe Archived::DeliverThresholdResponseEmailJob, type: :job do
       signature: signature,
       timestamp_name: timestamp_name,
       petition: petition,
-      requested_at: requested_at_as_string
+      requested_at: requested_at_as_string,
+      response: response
     }
   end
 
@@ -30,7 +32,7 @@ RSpec.describe Archived::DeliverThresholdResponseEmailJob, type: :job do
     end
 
     it "uses the correct mailer method to generate the email" do
-      expect(subject).to receive_message_chain(:mailer, :notify_creator_of_threshold_response).with(petition, signature).and_return double.as_null_object
+      expect(subject).to receive_message_chain(:mailer, :notify_creator_of_threshold_response).with(petition, signature, response).and_return double.as_null_object
       subject.perform(**arguments)
     end
   end
@@ -41,7 +43,7 @@ RSpec.describe Archived::DeliverThresholdResponseEmailJob, type: :job do
     end
 
     it "uses the correct mailer method to generate the email" do
-      expect(subject).to receive_message_chain(:mailer, :notify_signer_of_threshold_response).with(petition, signature).and_return double.as_null_object
+      expect(subject).to receive_message_chain(:mailer, :notify_signer_of_threshold_response).with(petition, signature, response).and_return double.as_null_object
       subject.perform(**arguments)
     end
   end
