@@ -1,5 +1,9 @@
 class Petition < ActiveRecord::Base
   class Email < ActiveRecord::Base
+    include EmailTracking
+
+    self.email_count_tracked_from = Time.utc(2024, 1, 19)
+
     belongs_to :petition, touch: true
 
     validates :petition, presence: true

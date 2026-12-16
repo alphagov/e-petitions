@@ -83,6 +83,7 @@ class ArchivePetitionJob < ApplicationJob
             e.sent_by = email.sent_by
             e.email_count = email.email_count
             e.emails_enqueued_at = email.emails_enqueued_at
+            e.emails_requested_at = email.emails_requested_at
             e.created_at = email.created_at
             e.updated_at = email.updated_at
           end

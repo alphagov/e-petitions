@@ -68,7 +68,19 @@ class Admin::PetitionEmailsController < Admin::AdminController
   end
 
   def email_params
-    params.require(:petition_email).permit(:subject, :body, :occurred_on).merge(sent_by: current_user.pretty_name)
+    params.require(:petition_email).permit(*email_attributes).merge(additional_attributes)
+  end
+
+  def email_attributes
+    %i[subject body occurred_on]
+  end
+
+  def additional_attributes
+    if send_email_to_petitioners?
+      { sent_by: current_user.pretty_name, emails_requested_at: Time.current }
+    else
+      { sent_by: current_user.pretty_name }
+    end
   end
 
   def feedback_signature

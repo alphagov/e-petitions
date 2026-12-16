@@ -1,4 +1,5 @@
 require 'rails_helper'
+require_relative '../../email_tracking_examples'
 
 RSpec.describe Archived::Petition::Email, type: :model do
   it "has a valid factory" do
@@ -31,4 +32,6 @@ RSpec.describe Archived::Petition::Email, type: :model do
     it { is_expected.to validate_presence_of(:body) }
     it { is_expected.to validate_length_of(:body).is_at_most(10000) }
   end
+
+  it_behaves_like "a model with email tracking"
 end
