@@ -16,6 +16,8 @@ class GovernmentResponse < ActiveRecord::Base
   validates :details, length: { maximum: 6000 }, allow_blank: true
   validates :responded_on, presence: true
 
+  before_save { self[:responded_on] ||= default_responded_on }
+
   after_create do
     unless petition.government_response_at?
       Appsignal.increment_counter("petition.responded", 1)
@@ -32,10 +34,7 @@ class GovernmentResponse < ActiveRecord::Base
 
   after_destroy do
     unless petition.archived?
-      if petition.government_responses.exists?
-        # This prevents any enqueued email jobs for this response from being sent
-        petition.set_email_requested_at_for("government_response") if latest?
-      else
+      unless petition.government_responses.exists?
         Appsignal.increment_counter("petition.responded", -1)
 
         # This prevents any enqueued email jobs from being sent
@@ -50,6 +49,12 @@ class GovernmentResponse < ActiveRecord::Base
 
       # Update site in case it affects the home page
       Site.touch
+    end
+  end
+
+  class << self
+    def latest_first
+      order(responded_on: :desc, created_at: :desc)
     end
   end
 
@@ -68,10 +73,6 @@ class GovernmentResponse < ActiveRecord::Base
   end
 
   private
-
-  def latest?
-    petition.government_responses.where(created_at: created_at..).none?
-  end
 
   def default_responded_on
     if petition && petition.government_response_at

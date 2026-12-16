@@ -108,8 +108,8 @@ class PetitionMailer < ApplicationMailer
       subject: subject_for(:notify_sponsor_that_petition_was_hidden)
   end
 
-  def notify_signer_of_threshold_response(petition, signature)
-    @petition, @signature, @government_response = petition, signature, petition.government_response
+  def notify_signer_of_threshold_response(petition, signature, government_response)
+    @petition, @signature, @government_response = petition, signature, government_response
 
     mail to: @signature.email,
       subject: subject_for(:notify_signer_of_threshold_response),
@@ -117,8 +117,8 @@ class PetitionMailer < ApplicationMailer
       list_unsubscribe_post: one_click_unsubscribe
   end
 
-  def notify_creator_of_threshold_response(petition, signature)
-    @petition, @signature, @government_response = petition, signature, petition.government_response
+  def notify_creator_of_threshold_response(petition, signature, government_response)
+    @petition, @signature, @government_response = petition, signature, government_response
 
     mail to: @signature.email,
       subject: subject_for(:notify_creator_of_threshold_response),

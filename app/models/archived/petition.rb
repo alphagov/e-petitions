@@ -27,7 +27,7 @@ module Archived
     has_one :rejection, dependent: :destroy
 
     has_many :emails, dependent: :destroy
-    has_many :government_responses, -> { order(created_at: :desc) }, dependent: :destroy
+    has_many :government_responses, -> { latest_first }, dependent: :destroy
     has_many :mailshots, dependent: :destroy
     has_many :signatures
     has_many :sponsors, -> { sponsors }, class_name: "Signature"
@@ -350,10 +350,8 @@ module Archived
       closed_at == parliament.dissolution_at
     end
 
-    # The latest saved response - any unsaved responses being built in
-    # the moderation portal are ignored
     def government_response
-      government_responses.detect(&:persisted?)
+      government_responses.first
     end
 
     def government_response?

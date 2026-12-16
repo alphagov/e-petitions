@@ -20,7 +20,7 @@ RSpec.describe Archived::Petition, type: :model do
     end
 
     describe "government_responses" do
-      it { is_expected.to have_many(:government_responses).order(created_at: :desc).dependent(:destroy) }
+      it { is_expected.to have_many(:government_responses).order(responded_on: :desc, created_at: :desc).dependent(:destroy) }
     end
 
     describe "rejection" do
@@ -48,9 +48,9 @@ RSpec.describe Archived::Petition, type: :model do
         expect(petition.reload.government_response).to eq(revised_response)
       end
 
-      it "ignores unsaved responses" do
-        petition.reload.government_responses.build
-        expect(petition.government_response).to eq(revised_response)
+      it "uses the responded on date to decide which response is the latest" do
+        revised_response.update!(responded_on: original_response.responded_on - 1)
+        expect(petition.reload.government_response).to eq(original_response)
       end
     end
   end
