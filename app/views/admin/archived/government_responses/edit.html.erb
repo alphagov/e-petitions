@@ -1,0 +1,21 @@
+<div class="grid-row">
+  <div class="column-two-thirds extra-gutter">
+    <h1>Edit government response</h1>
+
+    <%= form_for @government_response, url: admin_archived_petition_government_response_path(@petition, @government_response), method: :patch do |f| -%>
+      <%= render 'fields', f: f, disabled: false %>
+
+      <% if @government_response == @petition.government_response %>
+        <%= email_petitioners_with_count_submit_button(f, @petition, "response") %>
+      <% end %>
+
+      <%= f.submit "Publish response", name: 'save', class: 'button-secondary' %>
+      <%= link_to 'Cancel', new_admin_archived_petition_government_response_path(@petition), class: 'button-secondary' %>
+    <% end -%>
+  </div>
+  <div class="petition-meta column-third">
+    <%= render 'admin/archived/petitions/petition_details' %>
+  </div>
+</div>
+
+<%= render 'edit_lock' %>

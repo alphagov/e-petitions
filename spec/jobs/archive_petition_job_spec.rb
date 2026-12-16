@@ -217,6 +217,68 @@ RSpec.describe ArchivePetitionJob, type: :job do
     end
   end
 
+  context "with a petition that has multiple government responses" do
+    let(:petition) do
+      FactoryBot.create(:responded_petition,
+        state: "closed",
+        closed_at: 2.months.ago,
+        government_response_at: 2.months.ago
+      ).tap do |petition|
+        petition.government_response.update_columns(created_at: 3.months.ago, updated_at: 3.months.ago)
+
+        FactoryBot.create(:government_response,
+          petition: petition,
+          response_type: "revised",
+          summary: "Revised summary",
+          created_at: 2.months.ago
+        )
+
+        FactoryBot.create(:government_response,
+          petition: petition,
+          response_type: "corrected",
+          summary: "Corrected summary",
+          created_at: 1.month.ago,
+          email_count: 1234,
+          emails_requested_at: 1.month.ago,
+          emails_enqueued_at: 4.weeks.ago
+        )
+
+        petition.reload
+      end
+    end
+
+    let(:government_responses) { petition.government_responses.to_a }
+    let(:archived_government_responses) { archived_petition.government_responses.to_a }
+
+    it "copies all of the government responses" do
+      expect(archived_government_responses.size).to eq(3)
+    end
+
+    it "copies the government responses in the same order" do
+      expect(archived_government_responses.map(&:response_type)).to eq(["corrected", "revised", nil])
+      expect(archived_government_responses.map(&:summary)).to eq(government_responses.map(&:summary))
+    end
+
+    it "copies the timestamps of each response" do
+      archived_government_responses.zip(government_responses).each do |archived_response, response|
+        expect(archived_response.created_at).to be_usec_precise_with(response.created_at)
+        expect(archived_response.updated_at).to be_usec_precise_with(response.updated_at)
+      end
+    end
+
+    it "copies the email tracking columns" do
+      archived_response, response = archived_government_responses.first, government_responses.first
+
+      expect(archived_response.email_count).to eq(1234)
+      expect(archived_response.emails_requested_at).to be_usec_precise_with(response.emails_requested_at)
+      expect(archived_response.emails_enqueued_at).to be_usec_precise_with(response.emails_enqueued_at)
+    end
+
+    it "uses the latest response as the government response" do
+      expect(archived_petition.government_response.summary).to eq("Corrected summary")
+    end
+  end
+
   context "with a petition that has a debate outcome" do
     let(:debate_outcome) { petition.debate_outcome }
     let(:blob) { debate_outcome.image.blob }
