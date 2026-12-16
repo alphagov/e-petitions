@@ -1,4 +1,5 @@
 require 'rails_helper'
+require_relative '../email_tracking_examples'
 
 RSpec.describe Archived::GovernmentResponse, type: :model do
   it "has a valid factory" do
@@ -10,6 +11,7 @@ RSpec.describe Archived::GovernmentResponse, type: :model do
     it { is_expected.to have_db_column(:summary).of_type(:string).with_options(limit: 500, null: false) }
     it { is_expected.to have_db_column(:details).of_type(:text) }
     it { is_expected.to have_db_column(:responded_on).of_type(:date) }
+    it { is_expected.to have_db_column(:response_type).of_type(:string).with_options(limit: 20) }
     it { is_expected.to have_db_column(:created_at).of_type(:datetime).with_options(null: false) }
     it { is_expected.to have_db_column(:updated_at).of_type(:datetime).with_options(null: false) }
   end
@@ -19,7 +21,7 @@ RSpec.describe Archived::GovernmentResponse, type: :model do
   end
 
   describe "indexes" do
-    it { is_expected.to have_db_index([:petition_id]).unique }
+    it { is_expected.to have_db_index([:petition_id, :created_at]) }
   end
 
   describe "validations" do
@@ -98,4 +100,104 @@ RSpec.describe Archived::GovernmentResponse, type: :model do
       end
     end
   end
+  describe "response type" do
+    context "when it's the first response for the petition" do
+      subject { FactoryBot.build(:archived_government_response) }
+
+      it "is the original response" do
+        expect(subject).to be_original
+      end
+
+      it "doesn't require a response type" do
+        subject.response_type = nil
+        expect(subject).to be_valid
+      end
+    end
+
+    context "when there's an existing response for the petition" do
+      let(:petition) { FactoryBot.create(:archived_petition, :response, government_response_at: 1.hour.ago, response_threshold_reached_at: 2.weeks.ago) }
+
+      subject { FactoryBot.build(:archived_government_response, petition: petition) }
+
+      it "isn't the original response" do
+        expect(subject).not_to be_original
+      end
+
+      it "requires a response type" do
+        subject.response_type = nil
+        expect(subject).not_to be_valid
+        expect(subject.errors[:response_type]).to include("Response type must be selected")
+      end
+
+      it "treats a blank response type as missing" do
+        subject.response_type = ""
+        expect(subject).not_to be_valid
+        expect(subject.response_type).to be_nil
+      end
+
+      it "allows a revised response" do
+        subject.response_type = "revised"
+        expect(subject).to be_valid
+      end
+
+      it "allows a corrected response" do
+        subject.response_type = "corrected"
+        expect(subject).to be_valid
+      end
+
+      it "doesn't allow other response types" do
+        subject.response_type = "amended"
+        expect(subject).not_to be_valid
+        expect(subject.errors[:response_type]).to include("Response type is not valid")
+      end
+
+      it "keeps the existing response as the original response" do
+        subject.update!(response_type: "revised")
+        expect(petition.government_responses.last).to be_original
+      end
+    end
+  end
+
+  describe "deleting a response when there are other responses" do
+    let(:petition) { FactoryBot.create(:archived_petition, :response, government_response_at: 1.hour.ago, response_threshold_reached_at: 2.weeks.ago) }
+    let!(:original_response) { petition.government_response }
+    let!(:revised_response) { FactoryBot.create(:archived_government_response, petition: petition, response_type: "revised", created_at: 1.minute.from_now) }
+
+    before do
+      petition.set_email_requested_at_for("government_response", to: 1.day.ago)
+    end
+
+    it "doesn't change the government_response_at timestamp" do
+      expect {
+        revised_response.destroy!
+      }.not_to change {
+        petition.reload.government_response_at
+      }
+    end
+
+    it "doesn't change the response state" do
+      expect {
+        revised_response.destroy!
+      }.not_to change {
+        petition.reload.response_state
+      }.from("responded")
+    end
+
+    it "cancels any pending emails when the latest response is deleted" do
+      expect {
+        revised_response.destroy!
+      }.to change {
+        petition.reload.get_email_requested_at_for("government_response")
+      }
+    end
+
+    it "doesn't cancel any pending emails when an earlier response is deleted" do
+      expect {
+        original_response.destroy!
+      }.not_to change {
+        petition.reload.get_email_requested_at_for("government_response")
+      }
+    end
+  end
+  it_behaves_like "a model with email tracking"
 end

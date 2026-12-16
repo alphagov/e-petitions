@@ -86,6 +86,12 @@ en-GB:
               invalid: "Please use a url on the committees.parliament.uk or ukparliament.shorthandstories.com websites"
             debate_summary_url:
               invalid: "Please use a url on the ukparliament.shorthandstories.com website"
+        archived/government_response:
+          attributes:
+            response_type:
+              blank: "Response type must be selected"
+              inclusion: "Response type is not valid"
+
         archived/petition:
           attributes:
             parliament:
@@ -145,6 +151,12 @@ en-GB:
               blank: Please enter the date and time at which voter registration closes
             show_dissolution_notification:
               not_visible: Please make the dissolution notification visible
+
+        government_response:
+          attributes:
+            response_type:
+              blank: "Response type must be selected"
+              inclusion: "Response type is not valid"
 
         petition:
           attributes:

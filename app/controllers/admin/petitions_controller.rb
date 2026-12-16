@@ -72,7 +72,7 @@ class Admin::PetitionsController < Admin::AdminController
   end
 
   def preload_scope(current)
-    current.preload(:creator, :rejection, :government_response, :debate_outcome, :note, :statistics)
+    current.preload(:creator, :rejection, :government_responses, :debate_outcome, :note, :statistics)
   end
 
   def scope

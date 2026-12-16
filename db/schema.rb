@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "intarray"
   enable_extension "pg_catalog.plpgsql"
@@ -95,7 +95,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120001) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.date "responded_on"
-    t.index ["petition_id"], name: "index_archived_government_responses_on_petition_id", unique: true
+    t.string "response_type", limit: 20
+    t.integer "email_count"
+    t.datetime "emails_requested_at"
+    t.datetime "emails_enqueued_at"
+    t.index ["petition_id", "created_at"], name: "index_archived_government_responses_on_petition_id_created_at"
     t.index ["updated_at"], name: "index_archived_government_responses_on_updated_at"
   end
 
@@ -392,7 +396,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120001) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.date "responded_on"
-    t.index ["petition_id"], name: "index_government_responses_on_petition_id", unique: true
+    t.string "response_type", limit: 20
+    t.integer "email_count"
+    t.datetime "emails_requested_at"
+    t.datetime "emails_enqueued_at"
+    t.index ["petition_id", "created_at"], name: "index_government_responses_on_petition_id_and_created_at"
     t.index ["updated_at"], name: "index_government_responses_on_updated_at"
   end
 

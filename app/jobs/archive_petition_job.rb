@@ -99,8 +99,12 @@ class ArchivePetitionJob < ApplicationJob
           end
         end
 
-        if government_response = petition.government_response
-          p.build_government_response do |r|
+        petition.government_responses.reverse_each do |government_response|
+          p.government_responses.build do |r|
+            r.response_type = government_response.response_type
+            r.email_count = government_response.email_count
+            r.emails_requested_at = government_response.emails_requested_at
+            r.emails_enqueued_at = government_response.emails_enqueued_at
             r.responded_on = government_response.responded_on
             r.summary = government_response.summary
             r.details = government_response.details

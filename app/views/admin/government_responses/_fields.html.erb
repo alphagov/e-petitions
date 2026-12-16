@@ -1,0 +1,27 @@
+<% unless f.object.original? %>
+  <%= form_row :for => [f.object, :response_type] do %>
+    <%= f.label :response_type, 'Response type', class: 'form-label' %>
+    <%= error_messages_for_field f.object, :response_type %>
+    <%= f.select :response_type, government_response_type_options(f.object), { include_blank: true }, tabindex: increment, class: 'form-control', disabled: disabled %>
+  <% end %>
+<% end %>
+
+<%= form_row :for => [f.object, :responded_on] do %>
+  <%= f.label :responded_on, class: 'form-label' %>
+  <%= error_messages_for_field f.object, :responded_on %>
+  <%= f.date_field :responded_on, tabindex: increment, class: 'form-control', disabled: disabled %>
+<% end %>
+
+<%= form_row :for => [f.object, :summary] do %>
+  <%= f.label :summary, 'Summary quote', class: 'form-label' %>
+  <%= error_messages_for_field f.object, :summary %>
+  <%= f.text_area :summary, rows: 3, cols: 70, tabindex: increment, data: { max_length: 200 }, class: 'form-control', disabled: disabled %>
+  <p class="character-count">200 characters max</p>
+<% end %>
+
+<%= form_row :for => [f.object, :details] do %>
+  <%= f.label :details, 'Response in full', class: 'form-label' %>
+  <%= error_messages_for_field f.object, :details %>
+  <%= f.text_area :details, rows: 8, cols: 70, tabindex: increment, data: { max_length: 10000 }, class: 'form-control', disabled: disabled %>
+  <p class="character-count">10000 characters max</p>
+<% end %>
