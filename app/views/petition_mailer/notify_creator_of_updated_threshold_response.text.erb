@@ -1,0 +1,13 @@
+<%= render "reason" %>
+Dear <%= @signature.name %>,
+
+You recently signed the petition “<%= @petition.action %>”:
+<%= petition_url(@petition) %>
+
+The Petitions Committee (the group of MPs who oversee the petitions system) has received a <%= @government_response.response_type %> response from the Government to this petition.
+
+This <%= @government_response.response_type %> response has now been uploaded to the petitions website and you can find it here:
+<%= petition_url(@petition, reveal_response: "yes", anchor: "response") %>
+
+<%= render "footer" %>
+<%= render "unsubscribe" %>

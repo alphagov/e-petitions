@@ -54,6 +54,22 @@ class PetitionMailerPreview < ActionMailer::Preview
     PetitionMailer.notify_creator_of_threshold_response(petition, creator, petition.government_response)
   end
 
+  def notify_signer_of_revised_threshold_response
+    PetitionMailer.notify_signer_of_updated_threshold_response(petition, signature, mock(:revised_government_response))
+  end
+
+  def notify_creator_of_revised_threshold_response
+    PetitionMailer.notify_creator_of_updated_threshold_response(petition, creator, mock(:revised_government_response))
+  end
+
+  def notify_signer_of_corrected_threshold_response
+    PetitionMailer.notify_signer_of_updated_threshold_response(petition, signature, mock(:corrected_government_response))
+  end
+
+  def notify_creator_of_corrected_threshold_response
+    PetitionMailer.notify_creator_of_updated_threshold_response(petition, creator, mock(:corrected_government_response))
+  end
+
   def notify_creator_of_debate_scheduled
     PetitionMailer.notify_creator_of_debate_scheduled(petition, creator)
   end

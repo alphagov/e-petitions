@@ -873,6 +873,46 @@ not_debated_archived_petition: !ruby/object:Mocks::Archived::Petition &not_debat
     closure_scheduled_at: 2024-05-28T20:40:38Z
     period: "2019-2024"
 
+revised_government_response: !ruby/object:Mocks::GovernmentResponse
+  id: 1001
+  response_type: "revised"
+  responded_on: 2025-03-14
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-14T10:00:00Z
+  updated_at: 2025-03-14T10:00:00Z
+
+corrected_government_response: !ruby/object:Mocks::GovernmentResponse
+  id: 1002
+  response_type: "corrected"
+  responded_on: 2025-03-21
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-21T10:00:00Z
+  updated_at: 2025-03-21T10:00:00Z
+
+revised_archived_government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  id: 1001
+  response_type: "revised"
+  responded_on: 2025-03-14
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-14T10:00:00Z
+  updated_at: 2025-03-14T10:00:00Z
+
+corrected_archived_government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  id: 1002
+  response_type: "corrected"
+  responded_on: 2025-03-21
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-21T10:00:00Z
+  updated_at: 2025-03-21T10:00:00Z
+
 parliament: !ruby/object:Mocks::Parliament
   id: 1
   dissolution_at: 2024-05-26T20:40:00Z
