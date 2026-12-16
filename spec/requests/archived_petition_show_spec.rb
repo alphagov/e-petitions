@@ -141,6 +141,83 @@ RSpec.describe "API request to show an archived petition", type: :request, show_
       )
     end
 
+    it "includes the original status and no previous responses for an original government_response" do
+      petition = FactoryBot.create :archived_petition, :response
+
+      get "/archived/petitions/#{petition.id}.json"
+      expect(response).to be_successful
+
+      expect(attributes["government_response"]).to match(
+        a_hash_including(
+          "status" => "original",
+          "previous_responses" => []
+        )
+      )
+    end
+
+    %w[revised corrected].each do |response_type|
+      it "includes the status for a #{response_type} government_response" do
+        petition = FactoryBot.create :archived_petition, :response
+        original_response = petition.government_response
+
+        FactoryBot.create :archived_government_response,
+          petition: petition,
+          response_type: response_type,
+          summary: "The Government has updated its response",
+          responded_on: original_response.responded_on + 1
+
+        get "/archived/petitions/#{petition.id}.json"
+        expect(response).to be_successful
+
+        expect(attributes["government_response"]).to match(
+          a_hash_including(
+            "status" => response_type,
+            "summary" => "The Government has updated its response"
+          )
+        )
+      end
+    end
+
+    it "includes the previous responses with the latest first" do
+      petition = FactoryBot.create :archived_petition, :response, response_summary: "The original response"
+      original_response = petition.government_response
+
+      FactoryBot.create :archived_government_response,
+        petition: petition,
+        response_type: "revised",
+        summary: "The revised response",
+        responded_on: original_response.responded_on + 1
+
+      FactoryBot.create :archived_government_response,
+        petition: petition,
+        response_type: "corrected",
+        summary: "The corrected response",
+        responded_on: original_response.responded_on + 2
+
+      get "/archived/petitions/#{petition.id}.json"
+      expect(response).to be_successful
+
+      expect(attributes["government_response"]).to match(
+        a_hash_including(
+          "status" => "corrected",
+          "summary" => "The corrected response",
+          "previous_responses" => [
+            a_hash_including(
+              "status" => "revised",
+              "summary" => "The revised response"
+            ),
+            a_hash_including(
+              "status" => "original",
+              "summary" => "The original response",
+              "responded_on" => a_string_matching(%r[\A\d{4}-\d{2}-\d{2}\z])
+            )
+          ]
+        )
+      )
+
+      expect(attributes["government_response"]["previous_responses"]).not_to include(a_hash_including("previous_responses"))
+    end
+
     it "includes the date and time at which the thresholds were reached" do
       petition = \
         FactoryBot.create :archived_petition,

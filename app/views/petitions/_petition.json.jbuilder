@@ -44,11 +44,11 @@ json.attributes do
 
   if response = petition.government_response
     json.government_response do
-      json.responded_on api_date_format(response.responded_on)
-      json.summary response.summary
-      json.details markdown_to_text(response.details)
-      json.created_at api_date_format(response.created_at)
-      json.updated_at api_date_format(response.updated_at)
+      json.partial! "petitions/government_response", response: response
+
+      json.previous_responses petition.government_responses.drop(1) do |previous_response|
+        json.partial! "petitions/government_response", response: previous_response
+      end
     end
   else
     json.government_response nil
