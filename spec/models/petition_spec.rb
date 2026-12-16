@@ -18,10 +18,42 @@ RSpec.describe Petition, type: :model do
 
   describe "associations" do
     it { is_expected.to have_one(:debate_outcome).dependent(:destroy) }
-    it { is_expected.to have_one(:government_response).dependent(:destroy) }
 
     it { is_expected.to have_many(:emails).dependent(:destroy) }
+    it { is_expected.to have_many(:government_responses).order(created_at: :desc).dependent(:destroy) }
     it { is_expected.to have_many(:invalidations) }
+  end
+
+  describe "#government_response" do
+    let(:petition) { FactoryBot.create(:awaiting_response_petition) }
+
+    it "returns nil when there are no responses" do
+      expect(petition.government_response).to be_nil
+    end
+
+    context "when there are multiple responses" do
+      let!(:original_response) do
+        FactoryBot.create(:government_response, petition: petition, created_at: 2.days.ago)
+      end
+
+      let!(:revised_response) do
+        FactoryBot.create(:government_response, petition: petition, response_type: "revised", created_at: 1.day.ago)
+      end
+
+      it "returns the latest response" do
+        expect(petition.reload.government_response).to eq(revised_response)
+      end
+
+      it "ignores unsaved responses" do
+        petition.reload.government_responses.build
+        expect(petition.government_response).to eq(revised_response)
+      end
+
+      it "returns the latest response when the responses are preloaded" do
+        petition = Petition.preload(:government_responses).find(self.petition.id)
+        expect(petition.government_response).to eq(revised_response)
+      end
+    end
   end
 
   describe "callbacks" do

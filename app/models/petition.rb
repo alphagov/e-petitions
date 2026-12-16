@@ -92,7 +92,6 @@ class Petition < ActiveRecord::Base
 
   has_one :debate_outcome, dependent: :destroy
   has_one :email_requested_receipt, dependent: :destroy
-  has_one :government_response, dependent: :destroy
   has_one :note, dependent: :destroy
   has_one :rejection, dependent: :destroy
   has_one :statistics, dependent: :destroy
@@ -102,6 +101,7 @@ class Petition < ActiveRecord::Base
   has_many :country_petition_journals, dependent: :destroy
   has_many :constituency_petition_journals, dependent: :destroy
   has_many :emails, dependent: :destroy
+  has_many :government_responses, -> { order(created_at: :desc) }, dependent: :destroy
   has_many :mailshots, dependent: :destroy
   has_many :invalidations
   has_many :trending_ips, dependent: :delete_all
@@ -309,7 +309,7 @@ class Petition < ActiveRecord::Base
     end
 
     def responded
-      where(response_state: 'responded').preload(:government_response)
+      where(response_state: 'responded').preload(:government_responses)
     end
 
     def response_threshold_reached
@@ -1007,6 +1007,12 @@ class Petition < ActiveRecord::Base
 
   def in_todo_list?
     state.in?(TODO_LIST_STATES)
+  end
+
+  # The latest saved response - any unsaved responses being built in
+  # the moderation portal are ignored
+  def government_response
+    government_responses.detect(&:persisted?)
   end
 
   def government_response?

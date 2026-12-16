@@ -97,7 +97,8 @@ petition: !ruby/object:Mocks::Petition &petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *petition
-  government_response: !ruby/object:Mocks::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -426,7 +427,8 @@ not_debated_petition: !ruby/object:Mocks::Petition &not_debated_petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *not_debated_petition
-  government_response: !ruby/object:Mocks::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -566,7 +568,8 @@ archived_petition: !ruby/object:Mocks::Archived::Petition &archived_petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *archived_petition
-  government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::Archived::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -786,7 +789,8 @@ not_debated_archived_petition: !ruby/object:Mocks::Archived::Petition &not_debat
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *not_debated_archived_petition
-  government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::Archived::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for

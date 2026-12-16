@@ -72,6 +72,14 @@ module AdminHelper
     end
   end
 
+  def government_response_type(response)
+    response.response_type? ? response.response_type.humanize : "Original"
+  end
+
+  def government_response_type_options(response)
+    response.class::RESPONSE_TYPES.map { |type| [type.humanize, type] }
+  end
+
   def email_petitioners_with_count_submit_button(form, petition, type, options = {})
     i18n_options = {
       scope: :admin, count: petition.signature_count,
