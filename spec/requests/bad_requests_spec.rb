@@ -16,6 +16,65 @@ RSpec.describe 'Requests containing invalid characters are rejected', type: :req
     expect(response.status).to eq 400
   end
 
+  it 'returns 400 for a query parameter sent as an array' do
+    get "/petitions.json", params: { state: "all", q: ["a", "b"] }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for a query parameter sent as a hash' do
+    get "/petitions.json", params: { q: { a: "b" } }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for an archived query parameter sent as an array' do
+    get "/archived/petitions.json", params: { state: "all", q: ["a", "b"] }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for an archived query parameter sent as a hash' do
+    get "/archived/petitions.json", params: { q: { a: "b" } }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 404 for an admin route spoofing the moderation host with X-Forwarded-Host' do
+    get "/admin/status.json", headers: { "X-Forwarded-Host" => "moderate.petition.parliament.uk" }
+    expect(response.status).to eq 404
+  end
+
+  it 'returns 404 for an admin route spoofing the moderation host with Forwarded' do
+    get "/admin/status.json", headers: { "Forwarded" => "host=moderate.petition.parliament.uk" }
+    expect(response.status).to eq 404
+  end
+
+  context "when the site is protected" do
+    before do
+      Site.instance.update!(protected: true, username: "username", password: "password")
+    end
+
+    it 'returns 400 for login form parameters sent as a string' do
+      get "/login", params: { login_form: "abc" }
+      expect(response.status).to eq 400
+    end
+
+    it 'returns 400 for login form parameters sent as an array' do
+      post "/login", params: { login_form: ["abc"] }
+      expect(response.status).to eq 400
+    end
+
+    it 'returns 200 for the login page without form parameters' do
+      get "/login"
+      expect(response.status).to eq 200
+    end
+  end
+
+  it 'returns 404 for the removed admin profile route' do
+    host! "moderate.petition.parliament.uk"
+    https!
+
+    get "/admin/profile/1/edit"
+    expect(response.status).to eq 404
+  end
+
   it 'returns 400 for a malformed multipart/form-data request' do
     post "/petitions", params: "--12345", headers: { 'Content-Type' => 'multipart/form-data; boundary=12345' }
     expect(response.status).to eq 400
@@ -113,6 +172,22 @@ RSpec.describe 'Requests containing invalid characters are rejected', type: :req
         expect(response.status).to eq(302)
         expect(response.location).to eq("https://moderate.petition.parliament.uk/admin/login")
         expect(flash[:alert]).to eq("Invalid login details")
+      end
+
+      context "with OmniAuth test mode disabled" do
+        before do
+          OmniAuth.config.test_mode = false
+        end
+
+        it "returns 404 for a single logout request without a SAML payload" do
+          get "#{provider}/slo"
+          expect(response.status).to eq(404)
+        end
+
+        it "returns 404 for a service provider initiated single logout request" do
+          get "#{provider}/spslo"
+          expect(response.status).to eq(404)
+        end
       end
 
       context "with invalid auth data" do

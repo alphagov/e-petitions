@@ -33,7 +33,13 @@ module BaseForm
   private
 
   def model_params
-    params.fetch(param_key, {}).permit(permitted_params)
+    form_params = params.fetch(param_key, {})
+
+    unless form_params.is_a?(ActionController::Parameters)
+      raise ActionController::BadRequest, "Invalid form parameters"
+    end
+
+    form_params.permit(permitted_params)
   end
 
   def permitted_params

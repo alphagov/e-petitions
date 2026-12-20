@@ -1,6 +1,7 @@
 require 'csv'
 
 class PetitionsController < PublicController
+  before_action :verify_query_param, only: [:index]
   before_action :redirect_to_valid_state, only: [:index]
   before_action :do_not_cache, except: [:index, :show]
   before_action :set_cors_headers, only: [:index, :show, :count], if: :json_request?
@@ -133,6 +134,12 @@ class PetitionsController < PublicController
 
   def redirect_to_home_page_if_suspended
     redirect_to home_url if Site.disable_petition_creation?
+  end
+
+  def verify_query_param
+    unless query_param.is_a?(String)
+      raise ActionController::BadRequest, "Invalid query parameter"
+    end
   end
 
   def redirect_to_show_page_if_petition_exists

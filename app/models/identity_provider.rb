@@ -77,7 +77,18 @@ class IdentityProvider
   end
 
   def new_klass
-    Class.new(parent_klass)
+    Class.new(parent_klass) do
+      if self <= OmniAuth::Strategies::SAML
+        # We don't use SAML single logout, so disable the SLO endpoints. The
+        # default disabled response is a 501, which counts towards the 5xx
+        # alarm, so return a 404 instead.
+        option :slo_enabled, false
+
+        def slo_disabled_response
+          Rack::Response.new("Not Found", 404, { "Content-Type" => "text/plain" }).finish
+        end
+      end
+    end
   end
 
   def klass
