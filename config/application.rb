@@ -1,6 +1,7 @@
 require_relative "../lib/cloud_front_remote_ip"
 require_relative "../lib/quiet_logger"
 require_relative "../lib/reject_bad_requests"
+require_relative "../lib/strip_forwarded_host"
 
 require_relative "boot"
 
@@ -69,6 +70,10 @@ module Epets
     )
 
     config.action_dispatch.default_headers.merge!("X-UA-Compatible" => "IE=edge")
+
+    # Remove headers that override the request host so that a client can't
+    # spoof the host and bypass the moderation host routing constraints
+    config.middleware.insert 0, StripForwardedHost
 
     # Replace ActionDispatch::RemoteIp with our custom middleware
     # to remove the CloudFront ip address from X-Forwarded-For

@@ -1,6 +1,7 @@
 require 'csv'
 
 class Archived::PetitionsController < PublicController
+  before_action :verify_query_param, only: [:index]
   before_action :redirect_to_valid_state, only: [:index]
   before_action :redirect_to_show_page_if_petition_exists, only: [:index]
   before_action :fetch_parliament, only: [:index]
@@ -109,6 +110,12 @@ class Archived::PetitionsController < PublicController
 
   def valid_state?
     archived_petition_facets.include?(sanitized_state)
+  end
+
+  def verify_query_param
+    unless query_param.is_a?(String)
+      raise ActionController::BadRequest, "Invalid query parameter"
+    end
   end
 
   def redirect_to_show_page_if_petition_exists
