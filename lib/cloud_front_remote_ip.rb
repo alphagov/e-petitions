@@ -17,9 +17,10 @@ class CloudFrontRemoteIp < ActionDispatch::RemoteIp
     def filter_proxies(ips)
       # If the request is coming from CloudFront we
       # can safely remove the rightmost ip address
-      # filtering out the VPC ip address
+      # filtering out the VPC ip address. Use drop rather
+      # than a slice so that an empty list stays an array.
       if @req.has_header?(HTTP_X_AMZ_CF_ID)
-        super(ips)[1..-1]
+        super(ips).drop(1)
       else
         super(ips)
       end
