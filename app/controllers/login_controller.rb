@@ -16,7 +16,7 @@ class LoginController < PublicController
   def create
     respond_to do |format|
       if @login.save
-        cookies[:login] = Site.login_digest
+        cookies[:login] = { value: Site.login_digest, httponly: true }
 
         format.html do
           redirect_to home_url
@@ -49,9 +49,5 @@ class LoginController < PublicController
 
   def redirect_to_home_page_if_authenticated
     redirect_to home_url if authenticated?
-  end
-
-  def login_cookie
-    { value: login_digest, expires: Date.tomorrow.beginning_of_day, same_site: :strict }
   end
 end

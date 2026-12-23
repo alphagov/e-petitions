@@ -44,7 +44,7 @@ class PublicController < ApplicationController
   end
 
   def authenticated?
-    cookies[:login] == Site.login_digest
+    ActiveSupport::SecurityUtils.secure_compare(cookies[:login].to_s, Site.login_digest)
   end
 
   def service_unavailable

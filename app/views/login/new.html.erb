@@ -11,7 +11,7 @@
         <% end %>
 
         <%= error_messages_for_field @login, :username %>
-        <%= form.text_field :username, maxlength: 255, size: nil %>
+        <%= form.text_field :username, maxlength: 255, size: nil, autocomplete: "username" %>
       <% end %>
 
       <%= form_row for: [@login, :password] do %>
@@ -20,7 +20,7 @@
         <% end %>
 
         <%= error_messages_for_field @login, :password %>
-        <%= form.password_field :password, maxlength: 255, size: nil %>
+        <%= form.password_field :password, maxlength: 255, size: nil, autocomplete: "current-password" %>
       <% end %>
 
       <p>

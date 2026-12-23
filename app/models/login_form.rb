@@ -15,11 +15,9 @@ class LoginForm
     end
   end
 
-  delegate :username, :password_digest, to: :Site, prefix: :site
-
   private
 
   def authenticated?
-    site_username == username && site_password_digest == password
+    Site.authenticate(username, password)
   end
 end
