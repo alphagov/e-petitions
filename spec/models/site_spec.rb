@@ -645,6 +645,19 @@ RSpec.describe Site, type: :model do
     end
   end
 
+  describe ".login_digest" do
+    let(:site) { Site.first_or_create(Site.defaults) }
+
+    before do
+      expect(Site).to receive(:first_or_create).and_return(site)
+    end
+
+    it "delegates login_digest to the instance" do
+      expect(site).to receive(:login_digest).and_return("digest")
+      expect(Site.login_digest).to eq("digest")
+    end
+  end
+
   describe ".email_protocol" do
     let(:site) { Site.first_or_create(Site.defaults) }
 
@@ -774,6 +787,57 @@ RSpec.describe Site, type: :model do
       it "returns false" do
         expect(site.authenticate("petitions", "!letmein")).to eq(false)
       end
+    end
+
+    context "when the username is incorrect" do
+      it "returns false" do
+        expect(site.authenticate("!petitions", "letmein")).to eq(false)
+      end
+
+      it "still checks the password" do
+        site.save!
+
+        expect(BCrypt::Engine).to receive(:hash_secret).with("letmein", anything).and_call_original
+        site.authenticate("!petitions", "letmein")
+      end
+    end
+
+    context "when the username and password are nil" do
+      it "returns false" do
+        expect(site.authenticate(nil, nil)).to eq(false)
+      end
+    end
+
+    context "when no password has been set" do
+      subject :site do
+        described_class.create!(username: "petitions")
+      end
+
+      it "returns false" do
+        expect(site.authenticate("petitions", "")).to eq(false)
+      end
+    end
+  end
+
+  describe "#login_digest" do
+    subject :site do
+      described_class.create!(username: "petitions", password: "letmein")
+    end
+
+    it "is a digest of the username and password digest" do
+      expect(site.login_digest).to eq(Digest::SHA256.base64digest("petitions:#{site.password_digest}"))
+    end
+
+    it "changes when the password changes" do
+      expect {
+        site.update!(password: "letmein2", password_confirmation: "letmein2")
+      }.to change { site.login_digest }
+    end
+
+    it "changes when the username changes" do
+      expect {
+        site.update!(username: "petitions2")
+      }.to change { site.login_digest }
     end
   end
 

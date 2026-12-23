@@ -553,7 +553,12 @@ class Site < ActiveRecord::Base
   end
 
   def authenticate(username, password)
-    self.username == username && self.password_digest == password
+    # Check both the username and password before returning so that
+    # the response time doesn't reveal whether the username is correct
+    username_matches = ActiveSupport::SecurityUtils.secure_compare(self.username.to_s, username.to_s)
+    password_matches = password_digest.present? && password_digest == password.to_s
+
+    username_matches && password_matches
   end
 
   def email_protocol
@@ -613,7 +618,7 @@ class Site < ActiveRecord::Base
   end
 
   def login_digest
-    Digest::SHA256.base64digest("#{username}:#{password_digest}}")
+    Digest::SHA256.base64digest("#{username}:#{password_digest}")
   end
 
   def password_digest
