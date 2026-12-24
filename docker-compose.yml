@@ -23,7 +23,7 @@ x-application: &application
     - postgres
     - mailcatcher
   dns:
-    - 172.24.99.53
+    - 10.211.99.53
 
 x-environment: &environment
   DATABASE_URL: "postgres://postgres:ZW4IvOPrXcbp2hyp@postgres:5432"
@@ -42,7 +42,7 @@ services:
       - NET_ADMIN
     networks:
       default:
-        ipv4_address: 172.24.99.53
+        ipv4_address: 10.211.99.53
 
   postgres:
     image: e-petitions/postgres
@@ -72,7 +72,7 @@ services:
       - "127.0.0.1:1080:1080"
     networks:
       default:
-        ipv4_address: 172.24.99.30
+        ipv4_address: 10.211.99.30
 
   web:
     <<: *application
@@ -86,7 +86,7 @@ services:
       - "127.0.0.1:3000:3000"
     networks:
       default:
-        ipv4_address: 172.24.99.31
+        ipv4_address: 10.211.99.31
     stdin_open: true
     tty: true
     init: true
@@ -101,7 +101,7 @@ services:
     stdin_open: true
     tty: true
     dns:
-      - 172.24.99.53
+      - 10.211.99.53
 
   e2e:
     <<: *application
@@ -123,7 +123,7 @@ services:
       - "127.0.0.1:3000:3000"
     networks:
       default:
-        ipv4_address: 172.24.99.31
+        ipv4_address: 10.211.99.31
     profiles:
       - e2e
     stdin_open: true
@@ -134,9 +134,9 @@ networks:
   default:
     ipam:
       config:
-        - subnet: 172.24.0.0/16
-          ip_range: 172.24.99.0/24
-          gateway: 172.24.99.254
+        - subnet: 10.211.0.0/16
+          ip_range: 10.211.99.0/24
+          gateway: 10.211.99.254
 
 volumes:
   bundle:
