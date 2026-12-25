@@ -9,7 +9,6 @@ RSpec.describe Archived::EmailDebateScheduledJob, type: :job do
 
   before do
     petition.set_email_requested_at_for('debate_scheduled', to: email_requested_at)
-    allow(petition).to receive_message_chain(:signatures_to_email_for, :find_each).and_yield(signature)
   end
 
   it_behaves_like "job to enqueue signatory mailing jobs"
