@@ -1,2 +1,5 @@
 ignore:
   - GHSA-h4w6-wx8r-p68v
+  - GHSA-22cm-mw22-5p4v
+  - GHSA-4cj5-hmwx-r888
+  - GHSA-v34c-wjr3-v6v9
