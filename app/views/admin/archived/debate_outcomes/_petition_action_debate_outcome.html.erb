@@ -65,8 +65,8 @@
     <% end %>
   </div>
 
-  <%= email_petitioners_with_count_submit_button(f, petition) %>
-  <%= f.submit "Save", name: 'save', class: 'button-secondary' %>
+  <%= email_petitioners_with_count_submit_button(f, petition, "outcome") %>
+  <%= f.submit "Publish outcome", name: 'save', class: 'button-secondary' %>
   <%= link_to 'Cancel', admin_archived_petition_path(@petition), class: 'button-secondary' %>
 <% end %>
 
