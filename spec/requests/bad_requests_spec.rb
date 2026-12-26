@@ -67,6 +67,40 @@ RSpec.describe 'Requests containing invalid characters are rejected', type: :req
     end
   end
 
+  it 'returns 400 for feedback form parameters sent as a string' do
+    post "/feedback", params: { feedback: "abc" }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for feedback form parameters sent as an array' do
+    post "/feedback", params: { feedback: ["abc"] }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for petition form parameters sent as a string' do
+    post "/petitions/new", params: { petition_creator: "abc" }
+    expect(response.status).to eq 400
+  end
+
+  it 'returns 400 for petition form parameters sent as an array' do
+    post "/petitions/new", params: { petition_creator: ["abc"] }
+    expect(response.status).to eq 400
+  end
+
+  context "when signing a petition" do
+    let!(:petition) { FactoryBot.create(:open_petition) }
+
+    it 'returns 400 for signature form parameters sent as a string' do
+      post "/petitions/#{petition.id}/signatures/new", params: { signature: "abc" }
+      expect(response.status).to eq 400
+    end
+
+    it 'returns 400 for signature form parameters sent as an array' do
+      post "/petitions/#{petition.id}/signatures/new", params: { signature: ["abc"] }
+      expect(response.status).to eq 400
+    end
+  end
+
   it 'returns 404 for the removed admin profile route' do
     host! "moderate.petition.parliament.uk"
     https!

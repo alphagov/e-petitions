@@ -60,7 +60,7 @@ module StagedForm
   end
 
   def model_params
-    params.fetch(param_key, {}).permit(permitted_params)
+    params.key?(param_key) ? params.expect(param_key => permitted_params) : {}
   end
 
   def permitted_params
