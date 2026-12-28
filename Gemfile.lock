@@ -77,7 +77,7 @@ GEM
       uri (>= 0.13.1)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
-    appsignal (5.0.8)
+    appsignal (5.0.9)
       logger
       rack (>= 2.0.0)
     aws-eventstream (1.4.1)
@@ -620,7 +620,7 @@ CHECKSUMS
   activestorage (8.1.4.1) sha256=0f4e2f114f3584723a80a2c089aacc6170e765a0b2c385c9782e26ed78f05c66
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
-  appsignal (5.0.8) sha256=cd328d850e1b199a0fac1b746856ea31bca7ef2cc3d51fe6aa61089c463ef75c
+  appsignal (5.0.9) sha256=671af543e00176fa4d3b0ba3781a4695e0412f02fceca87fa48767b9b6aca405
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
   aws-partitions (1.1327.0) sha256=08760611a3a7a530e3206ce01d2caa2aac4fdeefa0c83363313dde10764d74f9
   aws-sdk-bedrockruntime (1.102.0) sha256=2deb318d1746de3d67cfa5d25d646ff0f6d09fb41bd47aea41a4f0514de986d3
