@@ -255,7 +255,7 @@ GEM
     htmlentities (4.4.2)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.3.2)
+    image_processing (2.3.3)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -700,7 +700,7 @@ CHECKSUMS
   hashie (6.1.0) sha256=21977b474571c697bbefae8053f8346013bcbf4e777b33d8a725a7dd6732b86d
   htmlentities (4.4.2) sha256=bbafbdf69f2eca9262be4efef7e43e6a1de54c95eb600f26984f71d2fe96c5c3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
-  image_processing (2.3.2) sha256=9a68810155fcc307b85b90ecca521db1488e2f2829b3a1d3182fde42b93a81c5
+  image_processing (2.3.3) sha256=e456dda404c1399592065a7bff5a81498e10a992add7b9b52b5938ba0806c54e
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   jbuilder (2.15.1) sha256=2430bec28fb0cebacb5875b1009cf9d8bc3c303ccb810c4c8b062a4b51457637
