@@ -280,7 +280,7 @@ GEM
       railties (>= 4)
       request_store (~> 1.0)
     logstash-event (1.2.02)
-    logstash-logger (1.0.0)
+    logstash-logger (1.1.0)
       logstash-event (~> 1.2)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -714,7 +714,7 @@ CHECKSUMS
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   lograge (0.16.0) sha256=32d5ed2352a356a765243cf37125a2f924f4c5b6363ee4e808a9ec0f84d06a91
   logstash-event (1.2.02) sha256=89a7dc60fac67070a5f60ba07409e541b09cb58906c391e90cb74b9f217467ae
-  logstash-logger (1.0.0) sha256=b3270cb7c039e8bc2c941e7cfc20e855cd651f1237c5c915c53a99612295e453
+  logstash-logger (1.1.0) sha256=1d92e93623ca8748bbad910eda2ce8a9731f8925ff04ab5533355dcaa75b1fca
   loofah (2.25.3) sha256=545f14eef0cc2a7de80df560530d593232b7c07e515c5c4e37532d9cb5b0185c
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
   marcel (1.2.1) sha256=1678e9360e32f9eafa917c80029e2f6d10b2715c66a4b87b6d0da9b9cd1f859f
