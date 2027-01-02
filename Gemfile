@@ -8,7 +8,6 @@ gem 'rails', '8.1.4.1'
 gem 'appsignal'
 gem 'bcrypt'
 gem 'bootsnap', require: false
-gem 'connection_pool'
 gem 'csv'
 gem 'daemons'
 gem 'delayed_job_active_record'
