@@ -1,3 +1,5 @@
+@use "sass:color";
+
 $colour-grey-1: #393939;
 $colour-grey-2: #4d4d4d;
 $colour-grey-3: #717171;
@@ -12,7 +14,7 @@ $colour-blue-dark: #2B57AB;
 $colour-blue-darker: #214282;
 $colour-deep-purple: #373151;
 $colour-deep-purple-light: #625a75;
-$colour-deep-purple-lighter: lighten($colour-deep-purple-light, 15%);
+$colour-deep-purple-lighter: color.adjust($colour-deep-purple-light, $lightness: 15%);
 $colour-mint: #96dcbe;
 $colour-mint-dark: #6ec29e;
 $colour-mint-light: #dff4eb;

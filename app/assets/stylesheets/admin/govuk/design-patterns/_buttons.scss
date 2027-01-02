@@ -1,3 +1,5 @@
+@use "sass:color";
+
 @import '../_shims.scss';
 @import '../_css3.scss';
 @import '../_conditionals.scss';
@@ -33,9 +35,9 @@
   -webkit-appearance: none;
 
   // Bottom edge effect
-  @include box-shadow(0 2px 0 darken($colour, 15%));
+  @include box-shadow(0 2px 0 color.adjust($colour, $lightness: -15%));
   @include ie-lte(8) {
-    border-bottom: 2px solid darken($colour, 15%);
+    border-bottom: 2px solid color.adjust($colour, $lightness: -15%);
   }
 
   // Text
@@ -51,7 +53,7 @@
   }
   &:hover,
   &:focus {
-    background-color: darken($colour, 5%);
+    background-color: color.adjust($colour, $lightness: -5%);
   }
   &:active {
     top: 2px;
@@ -69,15 +71,15 @@
     }
     &:active {
       top: 0;
-      @include box-shadow(0 2px 0 darken($colour, 15%));
+      @include box-shadow(0 2px 0 color.adjust($colour, $lightness: -15%));
       @include ie-lte(8) {
-        border-bottom: 2px solid darken($colour, 15%);
+        border-bottom: 2px solid color.adjust($colour, $lightness: -15%);
       }
     }
   }
 
   // Set text colour depending on background colour
-  @if lightness($colour) < 50% {
+  @if color.channel($colour, "lightness", $space: hsl) < 50% {
     color: $white;
     &:link,
     &:hover,

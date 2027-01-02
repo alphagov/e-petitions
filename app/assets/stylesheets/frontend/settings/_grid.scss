@@ -1,21 +1,23 @@
+@use "sass:math";
+
 $gutter: 30px;
-$gutter-half: $gutter / 2;
+$gutter-half: math.div($gutter, 2);
 
 $grid-widths: (
   one-quarter: (
-    100% / 4
+    math.div(100%, 4)
   ),
   one-third: (
-    100% / 3
+    math.div(100%, 3)
   ),
   one-half: (
-    100% / 2
+    math.div(100%, 2)
   ),
   two-thirds: (
-    200% / 3
+    math.div(200%, 3)
   ),
   three-quarters: (
-    300% / 4
+    math.div(300%, 4)
   ),
   full: 100%
 );
