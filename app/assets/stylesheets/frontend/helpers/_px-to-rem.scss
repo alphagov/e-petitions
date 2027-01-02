@@ -7,5 +7,5 @@
     $value: $value * 1px;
   }
 
-  @return $value / $root-font-size * 1rem;
+  @return math.div($value, $root-font-size) * 1rem;
 }

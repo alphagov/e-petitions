@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .hub-actions {
   margin-top: $gutter-half;
 
@@ -33,7 +35,7 @@
       }
 
       &:hover {
-        background-color: darken($house-of-commons-green, 5%);
+        background-color: color.adjust($house-of-commons-green, $lightness: -5%);
         text-decoration: none;
       }
 
@@ -53,7 +55,7 @@
       background-color: $house-of-commons-green;
 
       &:hover {
-        background-color: darken($house-of-commons-green, 5%);
+        background-color: color.adjust($house-of-commons-green, $lightness: -5%);
       }
     }
 
@@ -61,7 +63,7 @@
       background-color: $caution;
 
       &:hover {
-        background-color: darken($caution, 5%);
+        background-color: color.adjust($caution, $lightness: -5%);
       }
     }
 
@@ -69,7 +71,7 @@
       background-color: $danger;
 
       &:hover {
-        background-color: darken($danger, 5%);
+        background-color: color.adjust($danger, $lightness: -5%);
       }
     }
 
@@ -119,7 +121,7 @@
           color: $white;
 
           &:hover {
-            background-color: darken($grey-1, 5%);
+            background-color: color.adjust($grey-1, $lightness: -5%);
           }
         }
 
@@ -128,7 +130,7 @@
           color: $black;
 
           &:hover {
-            background-color: darken($grey-3, 5%);
+            background-color: color.adjust($grey-3, $lightness: -5%);
           }
         }
 
