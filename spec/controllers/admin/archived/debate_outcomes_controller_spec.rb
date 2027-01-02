@@ -318,7 +318,7 @@ RSpec.describe Admin::Archived::DebateOutcomesController, type: :controller, adm
           params = {
             petition_id: petition.id,
             archived_debate_outcome: debate_outcome_attributes,
-            save: "Save"
+            save: "Publish outcome"
           }
 
           patch :update, params: params.merge(overrides)
@@ -469,7 +469,7 @@ RSpec.describe Admin::Archived::DebateOutcomesController, type: :controller, adm
               debated: false
             }
 
-            patch :update, params: { petition_id: petition.id, archived_debate_outcome: outcome_attributes, save: "Save" }
+            patch :update, params: { petition_id: petition.id, archived_debate_outcome: outcome_attributes, save: "Publish outcome" }
             expect(petition.debate_outcome.overview).to eq("overview 1")
 
             allow(petition).to receive(:debate_outcome).and_return(nil, petition.debate_outcome)
@@ -480,7 +480,7 @@ RSpec.describe Admin::Archived::DebateOutcomesController, type: :controller, adm
               debated: false
             }
 
-            patch :update, params: { petition_id: petition.id, archived_debate_outcome: outcome_attributes, save: "Save" }
+            patch :update, params: { petition_id: petition.id, archived_debate_outcome: outcome_attributes, save: "Publish outcome" }
             expect(petition.reload_debate_outcome.overview).to eq("overview 2")
           }.not_to raise_error
         end

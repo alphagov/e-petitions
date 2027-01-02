@@ -12,11 +12,8 @@ class Admin::Archived::PetitionEmailsController < Admin::AdminController
     if @email.update(email_params)
       if send_email_to_petitioners?
         schedule_email_petitioners_job
-        send_preview_email
+        send_feedback_copy_email
         message = :email_sent_overnight
-      elsif send_preview_email?
-        send_preview_email
-        message = :preview_email_sent
       else
         message = :petition_email_created
       end
@@ -34,11 +31,8 @@ class Admin::Archived::PetitionEmailsController < Admin::AdminController
     if @email.update(email_params)
       if send_email_to_petitioners?
         schedule_email_petitioners_job
-        send_preview_email
+        send_feedback_copy_email
         message = :email_sent_overnight
-      elsif send_preview_email?
-        send_preview_email
-        message = :preview_email_sent
       else
         message = :petition_email_updated
       end
@@ -56,7 +50,7 @@ class Admin::Archived::PetitionEmailsController < Admin::AdminController
       message = :petition_email_not_deleted
     end
 
-    redirect_to admin_archived_petition_url(@petition), notice: message
+    redirect_to new_admin_archived_petition_email_url(@petition), notice: message
   end
 
   private
@@ -74,7 +68,19 @@ class Admin::Archived::PetitionEmailsController < Admin::AdminController
   end
 
   def email_params
-    params.require(:archived_petition_email).permit(:subject, :body, :occurred_on).merge(sent_by: current_user.pretty_name)
+    params.require(:archived_petition_email).permit(*email_attributes).merge(additional_attributes)
+  end
+
+  def email_attributes
+    %i[subject body occurred_on]
+  end
+
+  def additional_attributes
+    if send_email_to_petitioners?
+      { sent_by: current_user.pretty_name, emails_requested_at: Time.current }
+    else
+      { sent_by: current_user.pretty_name }
+    end
   end
 
   def feedback_signature
@@ -85,15 +91,11 @@ class Admin::Archived::PetitionEmailsController < Admin::AdminController
     params.key?(:save_and_email)
   end
 
-  def send_preview_email?
-    params.key?(:save_and_preview)
-  end
-
   def schedule_email_petitioners_job
     ::Archived::EmailPetitionersJob.run_later_tonight(petition: @petition, email: @email)
   end
 
-  def send_preview_email
+  def send_feedback_copy_email
     ::Archived::PetitionMailer.email_signer(@petition, feedback_signature, @email).deliver_now
   end
 end

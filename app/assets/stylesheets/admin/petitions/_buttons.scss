@@ -13,6 +13,10 @@
   vertical-align: top;
   @include bold-24;
   text-align: center;
+
+  @include media(tablet) {
+    font-size: 21px;
+  }
   width: 100%;
 
   @include media($min-width: 420px) {

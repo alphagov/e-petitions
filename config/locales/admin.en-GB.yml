@@ -1,8 +1,6 @@
 en-GB:
   admin:
-    email_button:
-      one: "Email %{formatted_count} petitioner"
-      other: "Email %{formatted_count} petitioners"
+    email_button: "Email and publish %{type}"
     email_confirm:
       one: "Are you sure you want to do this and email the petitioner?"
       other: "Are you sure you want to do this and email all %{formatted_count} petitioners?"
@@ -59,6 +57,7 @@ en-GB:
       email_resent_to_creator: "Resent the email to the petition creator and forwarded a copy to the feedback address"
       email_sent_overnight: "Email will be sent overnight"
       enqueued_petition_statistics_update: "Updating the petition statistics - please wait a few minutes and then refresh this page"
+      government_response_created: "Created Government response successfully"
       government_response_deleted: "Deleted Government response successfully"
       government_response_not_deleted: "Unable to delete Government response - please contact support"
       government_response_updated: "Updated Government response successfully"
@@ -106,7 +105,6 @@ en-GB:
       petition_not_saved: "Petition could not be updated - please check the form for errors"
       petition_not_taken_down: "Petition could not be taken down - please check the form for errors"
       petition_already_removed: "Petition has already been removed"
-      preview_email_sent: "Preview email successfully sent"
       rate_limits_updated: "Rate limits updated successfully"
       report_request_submitted: "Request has been submitted - please check your email in a few minutes"
       rejection_reason_created: "Rejection reason created successfully"

@@ -1,11 +1,23 @@
 module Archived
   class GovernmentResponse < ActiveRecord::Base
+    include EmailTracking
+
+    RESPONSE_TYPES = %w[revised corrected]
+
+    self.email_count_tracked_from = Time.utc(2026, 12, 16)
+
     belongs_to :petition, touch: true
 
+    normalizes :response_type, with: -> (response_type) { response_type.presence }
+
     validates :petition, presence: true
+    validates :response_type, inclusion: { in: RESPONSE_TYPES }, allow_nil: true
+    validates :response_type, presence: true, unless: :original?
     validates :summary, presence: true, length: { maximum: 500 }
     validates :details, length: { maximum: 10000 }, allow_blank: true
     validates :responded_on, presence: true
+
+    before_save { self[:responded_on] ||= default_responded_on }
 
     after_create do
       petition.touch(:government_response_at) unless petition.government_response_at?
@@ -16,18 +28,36 @@ module Archived
     end
 
     after_destroy do
-      # This prevents any enqueued email jobs from being sent
-      petition.set_email_requested_at_for("government_response")
+      unless petition.government_responses.exists?
+        # This prevents any enqueued email jobs from being sent
+        petition.set_email_requested_at_for("government_response")
 
-      # This removes the petition from the 'Government response' list
-      petition.update_columns(
-        government_response_at: nil,
-        response_state: response_state_after_destruction
-      )
+        # This removes the petition from the 'Government response' list
+        petition.update_columns(
+          government_response_at: nil,
+          response_state: response_state_after_destruction
+        )
+      end
+    end
+
+    class << self
+      def latest_first
+        order(responded_on: :desc, created_at: :desc)
+      end
     end
 
     def responded_on
       super || default_responded_on
+    end
+
+    # The original response is the first one created for the petition -
+    # any later responses are either revisions or corrections of it.
+    def original?
+      return true unless petition
+
+      other_responses = petition.government_responses.where.not(id: id)
+      other_responses = other_responses.where(created_at: ...created_at) if persisted?
+      other_responses.none?
     end
 
     private

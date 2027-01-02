@@ -23,11 +23,11 @@ module Archived
 
     has_one :creator, -> { creator }, class_name: "Signature"
     has_one :debate_outcome, dependent: :destroy
-    has_one :government_response, dependent: :destroy
     has_one :note, dependent: :destroy
     has_one :rejection, dependent: :destroy
 
     has_many :emails, dependent: :destroy
+    has_many :government_responses, -> { latest_first }, dependent: :destroy
     has_many :mailshots, dependent: :destroy
     has_many :signatures
     has_many :sponsors, -> { sponsors }, class_name: "Signature"
@@ -46,7 +46,7 @@ module Archived
     validates :scheduled_debate_date, :debate_scheduled_on, date: true
 
     # Validate associated models so that archive petition job fails if they're not valid.
-    validates_associated :debate_outcome, :government_response, :note, :rejection
+    validates_associated :debate_outcome, :government_responses, :note, :rejection
 
     before_save :update_debate_state, if: :scheduled_debate_date_changed?
 
@@ -148,7 +148,7 @@ module Archived
       end
 
       def responded
-        where(response_state: 'responded').preload(:government_response)
+        where(response_state: 'responded').preload(:government_responses)
       end
 
       def not_responded
@@ -348,6 +348,10 @@ module Archived
 
     def closed_early_due_to_election?
       closed_at == parliament.dissolution_at
+    end
+
+    def government_response
+      government_responses.first
     end
 
     def government_response?

@@ -97,7 +97,8 @@ petition: !ruby/object:Mocks::Petition &petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *petition
-  government_response: !ruby/object:Mocks::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -426,7 +427,8 @@ not_debated_petition: !ruby/object:Mocks::Petition &not_debated_petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *not_debated_petition
-  government_response: !ruby/object:Mocks::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -566,7 +568,8 @@ archived_petition: !ruby/object:Mocks::Archived::Petition &archived_petition
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *archived_petition
-  government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::Archived::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -786,7 +789,8 @@ not_debated_archived_petition: !ruby/object:Mocks::Archived::Petition &not_debat
       validated_at: 2025-02-26T12:25:30Z
       petition:
         *not_debated_archived_petition
-  government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  government_responses:
+  - !ruby/object:Mocks::Archived::GovernmentResponse
     id: 1000
     summary: >-
       The UK Government has carefully considered the petition calling for
@@ -868,6 +872,46 @@ not_debated_archived_petition: !ruby/object:Mocks::Archived::Petition &not_debat
     dissolution_emails_sent_at: 2024-05-28T20:39:35Z
     closure_scheduled_at: 2024-05-28T20:40:38Z
     period: "2019-2024"
+
+revised_government_response: !ruby/object:Mocks::GovernmentResponse
+  id: 1001
+  response_type: "revised"
+  responded_on: 2025-03-14
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-14T10:00:00Z
+  updated_at: 2025-03-14T10:00:00Z
+
+corrected_government_response: !ruby/object:Mocks::GovernmentResponse
+  id: 1002
+  response_type: "corrected"
+  responded_on: 2025-03-21
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-21T10:00:00Z
+  updated_at: 2025-03-21T10:00:00Z
+
+revised_archived_government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  id: 1001
+  response_type: "revised"
+  responded_on: 2025-03-14
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-14T10:00:00Z
+  updated_at: 2025-03-14T10:00:00Z
+
+corrected_archived_government_response: !ruby/object:Mocks::Archived::GovernmentResponse
+  id: 1002
+  response_type: "corrected"
+  responded_on: 2025-03-21
+  summary: >-
+    The UK Government has reviewed its response to the petition calling for
+    the permanent adoption of British Summer Time (BST) throughout the year.
+  created_at: 2025-03-21T10:00:00Z
+  updated_at: 2025-03-21T10:00:00Z
 
 parliament: !ruby/object:Mocks::Parliament
   id: 1
