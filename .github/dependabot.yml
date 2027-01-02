@@ -1,42 +1,59 @@
 version: 2
 updates:
   - package-ecosystem: bundler
+    # Rails minor and major upgrades are done manually.
     ignore:
-      - dependency-name: "rails"
-        update-types: ["version-update:semver-minor"]
-      - dependency-name: "*"
+      # multi_test 2.0 breaks cucumber-rails 4.2 - see the note in the Gemfile.
+      - dependency-name: "multi_test"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "rails"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/London
     versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 10
     allow:
       - dependency-type: "direct"
       - dependency-type: "indirect"
     groups:
-      aws:
+      bundler:
         applies-to: version-updates
         patterns:
-          - "aws-*"
+          - "*"
         update-types:
           - "minor"
           - "patch"
-      rails:
-        applies-to: version-updates
+      bundler-security:
+        applies-to: security-updates
         patterns:
-          - "action*"
-          - "active*"
-          - "rails"
-          - "railties"
-        update-types:
-          - "patch"
+          - "*"
 
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/London
     versioning-strategy: increase-if-necessary
+    groups:
+      npm:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
 
   # Ruby needs to be upgraded manually in multiple places, so cannot be upgraded by Dependabot.
   - package-ecosystem: docker
@@ -45,14 +62,35 @@ updates:
     directory: /docker/mailcatcher
     schedule:
       interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/London
+    groups:
+      docker:
+        patterns:
+          - "*"
   - package-ecosystem: docker
     ignore:
       - dependency-name: ruby
     directory: /docker/ruby
     schedule:
       interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/London
+    groups:
+      docker:
+        patterns:
+          - "*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/London
+    groups:
+      github-actions:
+        patterns:
+          - "*"

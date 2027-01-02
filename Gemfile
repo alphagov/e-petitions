@@ -8,7 +8,6 @@ gem 'rails', '8.1.4.1'
 gem 'appsignal'
 gem 'bcrypt'
 gem 'bootsnap', require: false
-gem 'connection_pool'
 gem 'csv'
 gem 'daemons'
 gem 'delayed_job_active_record'
@@ -72,6 +71,12 @@ group :test do
   gem 'email_spec'
   gem 'factory_bot_rails'
   gem 'launchy'
+  # multi_test 2.0 removed the Minitest autorun shim that cucumber-rails 4.2
+  # relies on, so Minitest runs after cucumber and fails the build.
+  # Remove once fixed upstream:
+  #   https://github.com/cucumber/multi_test/issues/143
+  #   https://github.com/cucumber/cucumber-rails/issues/629
+  gem 'multi_test', '~> 1.1'
   gem 'rails-controller-testing'
   gem 'selenium-webdriver'
   gem 'shoulda-matchers'
