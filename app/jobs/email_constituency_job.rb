@@ -18,7 +18,7 @@ class EmailConstituencyJob < ApplicationJob
 
   private
 
-  def mailer_arguments(signature)
+  def mailer_arguments(signature_ids)
     super.merge(mailshot: mailshot)
   end
 
